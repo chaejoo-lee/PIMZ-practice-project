@@ -178,15 +178,6 @@ signin.html                           # 로그인
 signup.html                           # 회원가입
 write.html                            # 게시글 작성 및 수정
 
-img/                                  # 문서 이미지와 ERD
-js/                                   # 프런트엔드 설정과 스크립트
-css/                                  # 빌드된 CSS와 아이콘
-input.css                             # Tailwind CSS 빌드 입력 파일
-uploads/                              # 업로드 이미지 저장 디렉토리
-
-composer.json                         # PHP 패키지 의존성과 자동 로딩 설정
-composer.lock                         # PHP 패키지 버전 고정
-vendor/                               # Composer가 설치한 패키지
 .gitignore                            # Git 제외 파일 목록
 ```
 
