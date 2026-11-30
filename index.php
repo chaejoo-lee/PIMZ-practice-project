@@ -10,6 +10,7 @@ use src\comment\controller\CommentController;
 use src\excel\controller\ExcelController;
 use src\common\{Session, JsonResponse};
 use src\like\controller\LikeController;
+use src\notification\controller\NotificationController;
 use src\report\controller\ReportController;
 
 header("Access-Control-Allow-Origin: *"); // CORS 
@@ -216,6 +217,14 @@ if ($uri === $baseUrl . '/board/report') {
     }
 
 }
+if ($uri === $baseUrl . '/notification') {
+    $controller = new NotificationController();
+    if ($method === 'GET') {
+        $controller->get();
+    }
+    not_found();
+    exit;
+}
 
 // 관리자
 if (str_starts_with($uri, $baseUrl . '/admin/')) {
@@ -224,7 +233,22 @@ if (str_starts_with($uri, $baseUrl . '/admin/')) {
         throw new Exception('관리자만 접근 가능합니다.', 403);
     }
 
+    if ($uri === $baseUrl . '/admin/notification') {
+        $controller = new NotificationController();
+        if ($method === 'GET') {
+            $controller->get();
+        } elseif ($method === 'POST') {
+            $controller->post();
+        } elseif ($method === 'DELETE') {
+            $controller->delete();
+        } else {
+            not_found();
+        }
+        exit;
+    }
+
     $parts = explode('/', trim($uri, '/')); // split()과 동일
+
     $controller = new AdminController();
     if ($parts[2] === 'community') {
         if ($method === 'GET') {
@@ -232,7 +256,7 @@ if (str_starts_with($uri, $baseUrl . '/admin/')) {
         } elseif ($method === 'POST') {
             $controller->post($currentUser);
         } elseif ($method === 'DELETE') {
-            $controller->deleteCommunity($currentUser);
+            $controller->deleteCommunity();
         } else {
             not_found();
         }
@@ -244,6 +268,7 @@ if (str_starts_with($uri, $baseUrl . '/admin/')) {
         } else {
             not_found();
         }
+
     }
 
 }
