@@ -1,0 +1,36 @@
+name: Deploy PHP
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  TARGET_DIR: /home/ezadmin
+  PHP_FPM_SERVICE: php8.3-fpm
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync all files to target directory
+        run: |
+          mkdir -p "$TARGET_DIR"
+
+          rsync -av --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.img/' \
+            --exclude='.README.md' \
+            --exclude='.env' \
+            "$GITHUB_WORKSPACE/" "$TARGET_DIR/"
+
+    #   - name: Fix permissions and reload PHP-FPM
+    #     run: |
+    #       chown -R www-data:www-data "$TARGET_DIR"
+    #       # 사용하는 PHP 버전(예: php8.2-fpm, php8.3-fpm)에 맞게 확인 후 사용
+    #       systemctl reload php8.3-fpm || true
