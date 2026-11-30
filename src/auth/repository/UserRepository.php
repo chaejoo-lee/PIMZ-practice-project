@@ -32,7 +32,7 @@ class UserRepository
      */
     public function create(CreateUserDto $dto): UserEntity
     {
-        if (self::findByEmail($dto->email) === null) {
+        if (self::findByEmail($dto->email) !== null) {
             throw new InvalidArgumentException('이메일이 중복', 409);
         }
         $query = "INSERT INTO users (email, password, role) VALUES (?, ?, ?)";
