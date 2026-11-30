@@ -308,10 +308,10 @@
             </div>
             <div class="mt-4 border border-[#252c2f] bg-[#13181a]">
               <div
-                class="grid grid-cols-[170px_1fr_130px_70px] border-b border-[#252c2f] bg-[#171d20] px-4 py-2.5 text-xs font-bold text-[#8ea0a9]"
+                class="grid grid-cols-[170px_1fr_130px_70px] gap-3 border-b border-[#252c2f] bg-[#171d20] px-4 py-2.5 text-xs font-bold text-[#8ea0a9]"
               >
-                <span class="text-center">공지 제목</span>
-                <span class="text-center">본문</span>
+                <span class="text-left">공지 제목</span>
+                <span class="text-left">본문</span>
                 <span class="text-center">생성 일자</span>
                 <span class="text-center">삭제</span>
               </div>
@@ -462,7 +462,7 @@
 
     <template id="notificationItemTemplate">
       <article
-        class="grid grid-cols-[170px_1fr_130px_70px] border-b border-[#252c2f] bg-[#171d20] px-4 py-2.5 text-xs font-bold text-[#8ea0a9]"
+        class="grid grid-cols-[170px_1fr_130px_70px] gap-3 border-b border-[#252c2f] bg-[#171d20] px-4 py-2.5 text-xs font-bold text-[#8ea0a9]"
       >
         <button
           type="button"
@@ -471,14 +471,14 @@
           aria-controls="notificationDialog"
           class="min-w-0 cursor-pointer truncate text-left text-white hover:underline"
         ></button>
-        <p
+        <span
           data-notification-content
-          class="min-w-0 truncate pl-3 text-xs font-bold text-[#cbd5d9]"
-        ></p>
-        <p
+          class="min-w-0 self-center truncate text-left text-xs font-bold text-[#cbd5d9]"
+        ></span>
+        <span
           data-notification-created-at
-          class="whitespace-nowrap text-center text-xs font-normal text-[#9baab1]"
-        ></p>
+          class="self-center whitespace-nowrap text-center text-xs font-normal text-[#9baab1]"
+        ></span>
         <button
           data-action="delete"
           type="button"
