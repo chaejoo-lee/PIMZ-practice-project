@@ -57,9 +57,39 @@
         id="sidebar"
         class="sticky top-22 h-fit p-3 max-lg:fixed max-lg:top-[65px] max-lg:bottom-0 max-lg:left-0 max-lg:z-40 max-lg:w-72 max-lg:-translate-x-full max-lg:overflow-y-auto max-lg:border-r max-lg:border-[#252b2e] max-lg:bg-[#101415] max-lg:[&.open]:translate-x-0"
       >
-        <h2 class="font-black">게시판</h2>
+        <h2 class="font-black">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center justify-between text-left"
+            data-board-section-toggle
+            aria-controls="nomalBoards"
+            aria-expanded="true"
+          >
+            게시판
+            <img
+              src="./css/icon/minus.svg"
+              alt=""
+              class="size-4 shrink-0 brightness-0 invert"
+            />
+          </button>
+        </h2>
         <nav id="nomalBoards" class="mt-3 grid gap-1.5"></nav>
-        <h2 class="mt-5 font-black">비밀 게시판</h2>
+        <h2 class="mt-5 font-black">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center justify-between text-left"
+            data-board-section-toggle
+            aria-controls="boards"
+            aria-expanded="true"
+          >
+            비밀 게시판
+            <img
+              src="./css/icon/minus.svg"
+              alt=""
+              class="size-4 shrink-0 brightness-0 invert"
+            />
+          </button>
+        </h2>
         <nav id="boards" class="mt-3 grid gap-1.5"></nav>
       </aside>
 
@@ -1746,6 +1776,21 @@
             currentSlideIndex += 1;
             updateSliderUI();
           }
+        });
+
+        $("#sidebar [data-board-section-toggle]").on("click", function () {
+          var $button = $(this);
+          var isExpanded = $button.attr("aria-expanded") === "true";
+          var listId = $button.attr("aria-controls");
+
+          $("#" + listId).prop("hidden", isExpanded);
+          $button.attr("aria-expanded", isExpanded ? "false" : "true");
+          $button
+            .find("img")
+            .attr(
+              "src",
+              isExpanded ? "./css/icon/plus.svg" : "./css/icon/minus.svg",
+            );
         });
 
         $("#menuButton").on("click", function () {

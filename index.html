@@ -76,7 +76,22 @@
         id="sidebar"
         class="sticky top-22 h-fit p-3 max-lg:fixed max-lg:top-16.25 max-lg:bottom-0 max-lg:left-0 max-lg:z-40 max-lg:w-72 max-lg:-translate-x-full max-lg:overflow-y-auto max-lg:border-r max-lg:border-[#252b2e] max-lg:bg-[#101415] max-lg:[&.open]:translate-x-0"
       >
-        <p class="shrink-0 px-3 py-2 font-black text-white">게시판</p>
+        <h2 class="font-black text-white">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left"
+            data-board-section-toggle
+            aria-controls="nomalBoards"
+            aria-expanded="true"
+          >
+            게시판
+            <img
+              src="./css/icon/minus.svg"
+              alt=""
+              class="size-4 shrink-0 brightness-0 invert"
+            />
+          </button>
+        </h2>
 
         <!-- 커뮤니티 검색 영역 -->
         <div class="relative mb-2.5 shrink-0 px-1">
@@ -102,7 +117,22 @@
           id="nomalBoards"
           class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto pr-1 [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#2c3539] hover:[&::-webkit-scrollbar-thumb]:bg-[#3d494f]"
         ></nav>
-        <p class="mt-4 shrink-0 px-3 py-2 font-black text-white">비밀 게시판</p>
+        <h2 class="mt-4 font-black text-white">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left"
+            data-board-section-toggle
+            aria-controls="boards"
+            aria-expanded="true"
+          >
+            비밀 게시판
+            <img
+              src="./css/icon/minus.svg"
+              alt=""
+              class="size-4 shrink-0 brightness-0 invert"
+            />
+          </button>
+        </h2>
         <!-- 비밀 게시판 스크롤 목록 -->
         <nav
           id="boards"
@@ -150,6 +180,22 @@
             </button>
           </div>
         </div>
+        <div id="notices" class="mb-6">
+          <button
+            id="openNotices"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="noticeDialog"
+            class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#2a3033] px-4 py-3 text-left font-bold transition hover:bg-[#171c1e]"
+          >
+            <span class="text-rose-500">공지사항</span>
+            <span
+              id="notices-count"
+              class="text-sm text-[#cbd5d9]"
+              aria-live="polite"
+            ></span>
+          </button>
+        </div>
         <section id="posts" class="grid gap-3" aria-live="polite"></section>
       </main>
 
@@ -167,6 +213,48 @@
         <div id="userHistory" class="mt-3 grid gap-2.5"></div>
       </div>
     </div>
+
+    <dialog
+      id="noticeDialog"
+      aria-labelledby="noticeDialogTitle"
+      class="fixed inset-0 m-auto max-h-none w-[calc(100%-2rem)] max-w-xl overflow-visible rounded-xl border border-[#252c2f] bg-[#13181a] text-white backdrop:bg-black/70"
+    >
+      <div class="flex max-h-[calc(70dvh-2rem)] flex-col">
+        <div
+          class="flex items-center justify-between gap-4 border-b border-[#252c2f] px-5 py-4"
+        >
+          <h2 id="noticeDialogTitle" class="text-lg font-black">공지사항</h2>
+          <form method="dialog" class="shrink-0">
+            <button
+              type="submit"
+              autofocus
+              class="cursor-pointer px-3 py-1.5 text-xs font-bold text-[#cbd5d9] transition"
+            >
+              닫기
+            </button>
+          </form>
+        </div>
+        <div
+          id="noticeList"
+          class="grid gap-3 overflow-y-auto overscroll-contain px-5 py-4 text-sm wrap-anywhere"
+          aria-live="polite"
+        ></div>
+      </div>
+    </dialog>
+
+    <template id="noticeItemTemplate">
+      <details class="rounded-lg border border-[#252c2f] px-4 py-3">
+        <summary data-notice-title class="cursor-pointer font-bold"></summary>
+        <p
+          data-notice-date
+          class="hidden text-right mt-2 text-xs text-[#9baab1]"
+        ></p>
+        <p
+          data-notice-content
+          class="mt-2 whitespace-pre-wrap text-[#cbd5d9]"
+        ></p>
+      </details>
+    </template>
 
     <!-- 회원정보 -->
     <template id="headerLoggedInTemplate">
@@ -328,6 +416,57 @@
         var active = Number(qs.get("communityId") || 0);
         var sort = "latest";
         var boardQuery = "";
+        var noticeDialog = document.getElementById("noticeDialog");
+        var noticeList = $("#noticeList");
+        var noticeCount = $("#notices-count");
+        var noticeRequestPending = false;
+
+        noticeDialog.addEventListener("click", function (event) {
+          if (event.target === noticeDialog) noticeDialog.close();
+        });
+
+        function loadNotices() {
+          if (noticeRequestPending) return;
+          noticeRequestPending = true;
+          noticeList.text("공지를 불러오는 중입니다.");
+
+          $.getJSON(API_BASE_URL + "/notification")
+            .done(function (response) {
+              noticeCount.text(response.body.length + "개");
+              noticeList.empty();
+              if (response.body.length === 0) {
+                noticeList.text("등록된 공지가 없습니다.");
+                return;
+              }
+
+              response.body.forEach(function (notice) {
+                var item = cloneTemplate("#noticeItemTemplate");
+                item.find("[data-notice-title]").text(notice.title);
+                if (notice.created_at) {
+                  item
+                    .find("[data-notice-date]")
+                    .text(notice.created_at)
+                    .removeClass("hidden");
+                }
+                item.find("[data-notice-content]").text(notice.content);
+                noticeList.append(item);
+              });
+            })
+            .fail(function () {
+              noticeList.text(
+                "공지를 불러오지 못했습니다. 닫았다가 다시 열어주세요.",
+              );
+            })
+            .always(function () {
+              noticeRequestPending = false;
+            });
+        }
+
+        $("#openNotices").on("click", function () {
+          noticeDialog.showModal();
+          loadNotices();
+        });
+        loadNotices();
 
         function getHistoryStorageKey() {
           if (
@@ -1062,6 +1201,21 @@
         });
 
         $("#search").val(qs.get("search") || qs.get("q") || "");
+
+        $("#sidebar [data-board-section-toggle]").on("click", function () {
+          var $button = $(this);
+          var isExpanded = $button.attr("aria-expanded") === "true";
+          var listId = $button.attr("aria-controls");
+
+          $("#" + listId).prop("hidden", isExpanded);
+          $button.attr("aria-expanded", isExpanded ? "false" : "true");
+          $button
+            .find("img")
+            .attr(
+              "src",
+              isExpanded ? "./css/icon/plus.svg" : "./css/icon/minus.svg",
+            );
+        });
 
         $("#menuButton").on("click", function () {
           $("#sidebar").toggleClass("open");
