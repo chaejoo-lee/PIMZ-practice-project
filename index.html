@@ -1236,7 +1236,9 @@
 
         $("#writeLink").on("click", function (e) {
           if (!currentUser) {
+            e.preventDefault();
             alert("로그인 해주세요.");
+            return;
           }
         });
 
