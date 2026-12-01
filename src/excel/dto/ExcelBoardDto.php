@@ -8,10 +8,14 @@ class ExcelBoardDto
         public readonly int $id,
         public readonly string $title,
         public readonly string $email,
-        public readonly ?string $filePath,
         public readonly string $content,
         public readonly string $createdAt,
-        public readonly string $updatedAt
+        public readonly ?string $updatedAt,
+        public readonly string $communityTitle,
+        public readonly ?string $colorCode,
+        public readonly bool $isSecret,
+        public readonly int $likeCount,
+        public readonly int $reportCount
     ) {
     }
 
@@ -24,7 +28,11 @@ class ExcelBoardDto
             content: $row['content'],
             createdAt: $row['created_at'],
             updatedAt: $row['updated_at'],
-            filePath: $row['path'],
+            communityTitle: $row['community_title'],
+            colorCode: $row['color_code'],
+            isSecret: (bool) $row['is_secret'],
+            likeCount: (int) $row['like_count'],
+            reportCount: (int) $row['report_count'],
         );
     }
 }

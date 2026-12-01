@@ -23,10 +23,12 @@ class ExcelRepository
     {
 
         $query =
-            "SELECT b.id, u.email, b.title, b.content, bi.path, b.created_at, b.updated_at
+            "SELECT b.id, u.email, b.title, b.content, b.like_count, b.created_at, b.updated_at,
+                co.title AS community_title, co.color_code, co.is_secret,
+                (SELECT COUNT(*) FROM report r WHERE r.board_id = b.id) AS report_count
             FROM board b
-            LEFT JOIN board_images bi ON b.id = bi.board_id
-            INNER JOIN users u on b.user_id = u.id
+            INNER JOIN users u ON b.user_id = u.id
+            INNER JOIN community co ON b.community_id = co.id
             WHERE b.created_at BETWEEN ? AND ?
             ";
 
@@ -59,9 +61,12 @@ class ExcelRepository
         $placeholders = implode(',', array_fill(0, count($boards), '?'));
 
         $query =
-            "SELECT c.id, c.board_id, u.email, c.parent_id ,c.content, c.created_at, c.updated_at
+            "SELECT c.board_id, u.email, c.parent_id, c.content, c.like_count, c.created_at, c.updated_at,
+                co.title AS community_title, co.color_code, co.is_secret
             FROM comment c
             INNER JOIN users u ON c.user_id = u.id
+            INNER JOIN board b ON c.board_id = b.id
+            INNER JOIN community co ON b.community_id = co.id
             WHERE c.board_id IN ($placeholders)
             ORDER BY c.id ASC
         ";
