@@ -197,6 +197,15 @@
           </button>
         </div>
         <section id="posts" class="grid gap-3" aria-live="polite"></section>
+        <button
+          id="retryPosts"
+          type="button"
+          class="mt-3 rounded-lg border border-[#2a3033] px-4 py-2 text-sm"
+          hidden
+        >
+          게시글 다시 불러오기
+        </button>
+        <div id="postsEnd" style="height: 1px" aria-hidden="true"></div>
       </main>
 
       <div class="sticky top-24 h-fit p-5 max-lg:hidden">
@@ -411,10 +420,30 @@
       $(document).ready(function () {
         var currentUser = null;
         var qs = new URLSearchParams(location.search);
-        var posts = [];
+        var postIds = new Set();
+        var nextCursor = null;
+        var boardsRequest = null;
+        var appliedSearch = String(
+          qs.get("search") || qs.get("q") || "",
+        ).trim();
+        var postsEnd = document.getElementById("postsEnd");
+        var postsObserver = new IntersectionObserver(
+          function (entries) {
+            if (
+              entries.some(function (entry) {
+                return entry.isIntersecting;
+              })
+            ) {
+              loadBoards(active, undefined, undefined, true);
+            }
+          },
+          { rootMargin: "0px 0px 240px 0px" },
+        );
         var communities = [];
-        var active = Number(qs.get("communityId") || 0);
-        var sort = "latest";
+        var active = Number(qs.get("communityId"));
+        if (!Number.isInteger(active) || active < 0) active = 0;
+        var sort = qs.get("sort");
+        if (!["latest", "popular", "comments"].includes(sort)) sort = "latest";
         var boardQuery = "";
         var noticeDialog = document.getElementById("noticeDialog");
         var noticeList = $("#noticeList");
@@ -520,20 +549,32 @@
           return sessionId ? { Authorization: sessionId } : {};
         }
 
-        function syncSearchQueryInUrl(searchValue) {
-          var params = new URLSearchParams(location.search);
-          var trimmed = String(searchValue || "").trim();
-          if (trimmed) {
-            params.set("search", trimmed);
+        function syncBoardUrl() {
+          var url = new URL(location.href);
+          url.searchParams.set("communityId", active);
+          url.searchParams.set("sort", sort);
+          if (appliedSearch) {
+            url.searchParams.set("search", appliedSearch);
           } else {
-            params.delete("search");
+            url.searchParams.delete("search");
           }
-          params.delete("q");
-          var queryStr = params.toString();
-          var nextUrl = location.pathname + (queryStr ? "?" + queryStr : "");
-          if (location.pathname + location.search !== nextUrl) {
-            history.replaceState(null, "", nextUrl);
+          url.searchParams.delete("q");
+          url.searchParams.delete("cursor");
+
+          if (url.href !== location.href) {
+            history.replaceState(history.state, "", url);
           }
+        }
+
+        function syncSortButtons() {
+          $(".sort").each(function () {
+            var $button = $(this);
+            var selected = $button.data("sort") === sort;
+            $button
+              .toggleClass("bg-[#242a2d]", selected)
+              .toggleClass("text-[#8ea0a8]", !selected)
+              .attr("aria-pressed", String(selected));
+          });
         }
 
         function syncCommunityHeader() {
@@ -693,13 +734,7 @@
               active = selectedId;
               syncCommunityHeader();
               renderCommunitiesSidebar();
-              var params = new URLSearchParams();
-              params.set("communityId", active);
-              var currentSearch = String($("#search").val() || "").trim();
-              if (currentSearch) {
-                params.set("search", currentSearch);
-              }
-              history.replaceState(null, "", "index.html?" + params.toString());
+              syncBoardUrl();
               $("#sidebar").removeClass("open");
             });
           });
@@ -828,7 +863,18 @@
             });
         }
 
-        function loadBoards(communityId, overridePassword, onSuccess) {
+        function loadBoards(communityId, overridePassword, onSuccess, append) {
+          if (append && (boardsRequest || nextCursor === null)) return;
+          postsObserver.unobserve(postsEnd);
+          var $retry = $("#retryPosts").prop("hidden", true).off("click");
+
+          if (!append) {
+            if (boardsRequest) boardsRequest.abort();
+            nextCursor = null;
+            postIds.clear();
+            $("#posts").empty();
+          }
+
           var storageKey = "community.password." + communityId;
           var password =
             overridePassword !== undefined
@@ -842,46 +888,50 @@
 
           var params = new URLSearchParams();
           params.set("communityId", communityId);
-          var searchVal = String($("#search").val() || "").trim();
-          if (searchVal) {
-            params.set("search", searchVal);
-          }
+          params.set("sort", sort);
+          if (appliedSearch) params.set("search", appliedSearch);
+          if (append) params.set("cursor", nextCursor);
 
           var boardsUrl = `${API_BASE_URL}/boards?${params.toString()}`;
-          $.ajax({
+          boardsRequest = $.ajax({
             url: boardsUrl,
             type: "GET",
             headers: headers,
             dataType: "json",
-          })
+          });
+          var loaded = false;
+          boardsRequest
             .done(function (res) {
-              try {
-                if (
-                  overridePassword !== undefined &&
-                  overridePassword !== null
-                ) {
-                  sessionStorage.setItem(storageKey, overridePassword);
-                }
-                var body = (res && res.body) || {};
-                posts = Array.isArray(body.boards) ? body.boards : [];
-                if (Array.isArray(body.community) && body.community.length) {
-                  communities = body.community;
-                  renderCommunitiesSidebar();
-                }
-                syncCommunityHeader();
-                renderPosts();
+              if (overridePassword != null) {
+                sessionStorage.setItem(storageKey, overridePassword);
+              }
+              var body = (res && res.body) || {};
+
+              console.log(body);
+
+              if (!append) {
+                if (Array.isArray(body.community)) communities = body.community;
                 if (typeof onSuccess === "function") {
                   onSuccess();
+                } else {
+                  renderCommunitiesSidebar();
+                  syncCommunityHeader();
                 }
-              } catch (err) {
-                logException("loadBoards done", err, {
-                  url: boardsUrl,
-                  communityId: communityId,
-                  res: res,
-                });
               }
+              renderPosts(
+                Array.isArray(body.boards) ? body.boards : [],
+                append,
+              );
+              nextCursor = body.nextCursor ?? null;
+              loaded = true;
             })
-            .fail(function (xhr) {
+            .always(function () {
+              boardsRequest = null;
+              if (loaded && nextCursor !== null)
+                postsObserver.observe(postsEnd);
+            })
+            .fail(function (xhr, statusText) {
+              if (statusText === "abort") return;
               var status = Number((xhr && xhr.status) || 0);
               var shouldPromptPassword =
                 (!currentUser || currentUser.role !== "admin") &&
@@ -903,8 +953,13 @@
                   return;
                 }
 
-                loadBoards(communityId, inputPassword, onSuccess);
+                loadBoards(communityId, inputPassword, onSuccess, append);
+                return;
               }
+
+              $retry.prop("hidden", false).one("click", function () {
+                loadBoards(communityId, overridePassword, onSuccess, append);
+              });
             });
         }
 
@@ -1017,83 +1072,18 @@
             logException("renderUserHistory", err);
           }
         }
-        function extractPostsFromResponse(res) {
-          if (Array.isArray(res)) return res;
-          if (res && res.body && Array.isArray(res.body.boards))
-            return res.body.boards;
-          if (res && Array.isArray(res.body)) return res.body;
-          if (res && res.body && Array.isArray(res.body.posts))
-            return res.body.posts;
-          return [];
-        }
-
-        function fetchPosts(options) {
-          var opts = options || {};
-          var rawQuery =
-            opts.search !== undefined
-              ? String(opts.search || "").trim()
-              : String($("#search").val() || "").trim();
-
-          syncSearchQueryInUrl(rawQuery);
-
-          var params = new URLSearchParams();
-          if (active && active !== "all") {
-            params.set("communityId", active);
-          }
-          if (rawQuery) {
-            params.set("search", rawQuery);
-          }
-
-          var queryString = params.toString();
-          var url =
-            API_BASE_URL + "/boards" + (queryString ? "?" + queryString : "");
-
-          return $.ajax({
-            url: url,
-            type: "GET",
-            headers: getAuthHeaders(),
-            dataType: "json",
-          })
-            .done(function (res) {
-              if (res && res.body && Array.isArray(res.body.community)) {
-                communities = res.body.community;
-              }
-              posts = extractPostsFromResponse(res);
-              renderPosts();
-            })
-            .fail(function (xhr) {
-              if (typeof fail === "function") {
-                fail(xhr);
-              } else {
-                console.error("게시글 조회 실패:", xhr);
-              }
-            });
-        }
-
-        function renderPosts() {
+        function renderPosts(list, append) {
           try {
-            var list = posts.slice();
-
-            list.sort(function (a, b) {
-              if (sort === "popular") {
-                return Number(b.likeCount || 0) - Number(a.likeCount || 0);
-              }
-              if (sort === "comments") {
-                return (
-                  Number(b.commentCount || 0) - Number(a.commentCount || 0)
-                );
-              }
-              return Number(b.id || 0) - Number(a.id || 0);
-            });
-
-            var $posts = $("#posts").empty();
-            if (!list.length) {
+            var $posts = $("#posts");
+            if (!list.length && !append) {
               $posts.text("등록된 게시글이 없습니다.");
               return;
             }
 
             var templateEl = $("#postTemplate")[0];
             list.forEach(function (p) {
+              if (postIds.has(p.id)) return;
+              postIds.add(p.id);
               var $node = $(templateEl.content.cloneNode(true));
               var matchedCommunity = communities.find(function (c) {
                 return c.title === p.community_type;
@@ -1175,17 +1165,16 @@
             logException("renderPosts", err, {
               active: active,
               sort: sort,
-              postsCount: posts.length,
+              postsCount: list.length,
             });
           }
         }
 
-        var searchDebounceTimer = null;
-
         $("#searchForm").on("submit", function (e) {
           e.preventDefault();
-          clearTimeout(searchDebounceTimer);
-          fetchPosts({ search: $("#search").val() });
+          appliedSearch = String($("#search").val() || "").trim();
+          syncBoardUrl();
+          loadBoards(active);
         });
 
         // 커뮤니티 검색 이벤트
@@ -1200,7 +1189,7 @@
           renderCommunitiesSidebar();
         });
 
-        $("#search").val(qs.get("search") || qs.get("q") || "");
+        $("#search").val(appliedSearch);
 
         $("#sidebar [data-board-section-toggle]").on("click", function () {
           var $button = $(this);
@@ -1227,11 +1216,9 @@
 
         $(".sort").on("click", function () {
           sort = $(this).data("sort");
-          $(".sort")
-            .removeClass("bg-[#242a2d] text-white")
-            .addClass("text-[#8ea0a8]");
-          $(this).removeClass("text-[#8ea0a8]").addClass("bg-[#242a2d]");
-          renderPosts();
+          syncSortButtons();
+          syncBoardUrl();
+          loadBoards(active);
         });
 
         $("#writeLink").on("click", function (e) {
@@ -1242,6 +1229,8 @@
           }
         });
 
+        syncSortButtons();
+        syncBoardUrl();
         renderCommunitiesSidebar();
         syncCommunityHeader();
         renderUserHistory();
