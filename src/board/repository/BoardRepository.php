@@ -7,7 +7,6 @@ use src\auth\dto\UserInfoDto;
 use src\board\dto\BoardDetailDto;
 use src\board\dto\BoardDto;
 use src\common\MySQL;
-use src\board\repository\CommunityRepository;
 
 class BoardRepository
 {
@@ -18,59 +17,47 @@ class BoardRepository
     }
 
     /**
-     * 게시글 목록 조회 (전체 또는 특정 커뮤니티 + 검색)
+     * 게시글 한 페이지와 다음 커서를 반환한다.
+     *
+     * @return array{boards: list<BoardDto>, nextCursor: ?string}
      */
-    public function findAll(
+    public function findPage(
         int $communityId = 0,
         ?string $communityPassword = null,
         ?UserInfoDto $userInfoDto = null,
-        string $search = ''
+        string $search = '',
+        mixed $cursor = '',
+        int $limit = 5,
+        mixed $sort = 'latest',
     ): array {
-        $canReadSecret = false;
-
         if ($communityId > 0) {
             $community = $this->communityRepository->findByIdOrFail($communityId);
             $this->communityRepository->assertCanRead($community, $communityPassword, $userInfoDto);
-            $canReadSecret = true;
         }
 
-        [$whereSql, $params] = $this->buildFindAllConditions($communityId, $search);
+        // 한 건 더 조회해서 다음 페이지가 있는지 확인
+        $queryLimit = $limit + 1;
+        $rows = match ($sort) {
+            'popular' => $this->findByLikes($communityId, $search, $cursor, $queryLimit),
+            'comments' => $this->findByComments($communityId, $search, $cursor, $queryLimit),
+            default => $this->findLatest($communityId, $search, $cursor, $queryLimit),
+        };
 
-        $rows = MySQL::query(
-            "SELECT
-                b.id,
-                b.user_id,
-                u.email,
-                u.role,
-                b.title,
-                b.content,
-                b.like_count,
-                b.comment_count,
-                c.title AS community_type,
-                c.color_code,
-                c.is_secret,
-                bi.path,
-                b.created_at,
-                b.updated_at
-            FROM board b
-            INNER JOIN users u ON b.user_id = u.id
-            INNER JOIN community c ON b.community_id = c.id
-            LEFT JOIN board_images bi
-                ON b.id = bi.board_id AND bi.sort_order = 0
-            {$whereSql}
-            ORDER BY b.id DESC",
-            $params
-        );
-
-        $boards = [];
-        foreach ($rows as $row) {
-            if (!$canReadSecret && !empty($row['is_secret'])) {
-                continue;
-            }
-            $boards[] = BoardDto::from($row);
+        $nextCursor = null;
+        if (count($rows) > $limit) {
+            array_pop($rows);
+            $lastRow = $rows[array_key_last($rows)];
+            $nextCursor = match ($sort) {
+                'popular' => $lastRow['id'] . ':' . $lastRow['like_count'],
+                'comments' => $lastRow['id'] . ':' . $lastRow['comment_count'],
+                default => (string) $lastRow['id'],
+            };
         }
 
-        return $boards;
+        return [
+            'boards' => $this->attachImages($rows),
+            'nextCursor' => $nextCursor,
+        ];
     }
 
     /**
@@ -182,28 +169,122 @@ class BoardRepository
         ) > 0;
     }
 
-    private function buildFindAllConditions(int $communityId, string $search): array
+    private function findLatest(int $communityId, string $search, mixed $cursor, int $limit): array
     {
-        $wheres = [];
+        $cursorParams = ($cursor === '' || $cursor === '0') ? [] : [$cursor];
+
+        return $this->fetchPageRows(
+            $communityId,
+            $search,
+            'b.id DESC',
+            'b.id < ?',
+            $cursorParams,
+            $limit
+        );
+
+    }
+
+    private function findByLikes(int $communityId, string $search, mixed $cursor, int $limit): array
+    {
+        return $this->fetchPageRows(
+            $communityId,
+            $search,
+            'b.like_count DESC, b.id DESC',
+            '(b.like_count, b.id) < (?, ?)',
+            $this->countCursorParams($cursor),
+            $limit,
+        );
+    }
+
+    private function findByComments(int $communityId, string $search, mixed $cursor, int $limit): array
+    {
+        return $this->fetchPageRows(
+            $communityId,
+            $search,
+            'b.comment_count DESC, b.id DESC',
+            '(b.comment_count, b.id) < (?, ?)',
+            $this->countCursorParams($cursor),
+            $limit,
+        );
+    }
+
+    private function countCursorParams(mixed $cursor): array
+    {
+        if ($cursor === '' || $cursor === '0') {
+            return [];
+        }
+        [$id, $count] = is_string($cursor) ? sscanf($cursor, '%d:%d') : [null, null];
+        if ($id <= 0 || $count === null || $cursor !== "$id:$count") {
+            throw new InvalidArgumentException('올바른 게시글 커서를 입력해주세요.', 400);
+        }
+
+        return [$count, $id];
+    }
+
+    private function fetchPageRows(
+        int $communityId,
+        string $search,
+        string $orderBy,
+        string $cursorCondition,
+        array $cursorParams,
+        int $limit,
+    ): array {
+        $conditions = ['c.is_secret = 0'];
         $params = [];
-
         if ($communityId > 0) {
-            $wheres[] = "c.id = ?";
+            $conditions = ['c.id = ?'];
             $params[] = $communityId;
-        } else {
-            $wheres[] = "c.is_secret = 0";
         }
 
-        $keyword = trim($search);
-        if ($keyword !== '') {
-            $wheres[] = "(b.title LIKE ? OR b.content LIKE ?)";
-            $likeKeyword = '%' . $keyword . '%';
-            $params[] = $likeKeyword;
-            $params[] = $likeKeyword;
+        $search = trim($search);
+        if ($search !== '') {
+            $conditions[] = '(b.title LIKE ? OR b.content LIKE ?)';
+            $keyword = '%' . $search . '%';
+            array_push($params, $keyword, $keyword);
         }
 
-        $whereSql = !empty($wheres) ? 'WHERE ' . implode(' AND ', $wheres) : '';
+        if ($cursorParams !== []) {
+            $conditions[] = $cursorCondition;
+            array_push($params, ...$cursorParams);
+        }
 
-        return [$whereSql, $params];
+        $whereSql = implode(' AND ', $conditions);
+        return MySQL::query(
+            "SELECT
+                b.id,
+                b.user_id,
+                u.email,
+                u.role,
+                b.title,
+                b.content,
+                b.like_count,
+                b.comment_count,
+                c.title AS community_type,
+                c.color_code,
+                c.is_secret,
+                b.created_at,
+                b.updated_at
+            FROM board b
+            INNER JOIN users u ON b.user_id = u.id
+            INNER JOIN community c ON b.community_id = c.id
+            WHERE {$whereSql}
+            ORDER BY {$orderBy}
+            LIMIT ?",
+            [...$params, $limit]
+        );
+    }
+
+    private function attachImages(array $rows): array
+    {
+        $publicRows = array_filter($rows, static fn(array $row): bool => !$row['is_secret']);
+        $imagesByBoard = $this->boardImageRepository->findByBoardIds(array_column($publicRows, 'id'));
+
+        $boards = [];
+        foreach ($rows as $row) {
+            $id = $row['id'];
+            $boards[] = BoardDto::from($row, $imagesByBoard[$id] ?? []);
+        }
+
+        return $boards;
     }
 }

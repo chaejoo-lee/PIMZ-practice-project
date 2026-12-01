@@ -11,6 +11,17 @@ class CommentRepository
     // 댓글 전체 조회
     public function findAllByBoardId(int $boardId, ?int $userId): array
     {
+        return $this->findAllByBoardIds([$boardId], $userId)[$boardId] ?? [];
+    }
+
+    /** @return array<int, list<CommentDto>> */
+    public function findAllByBoardIds(array $boardIds, ?int $userId): array
+    {
+        if ($boardIds === []) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($boardIds), '?'));
         $query =
             "SELECT
                 c.id,
@@ -30,18 +41,17 @@ class CommentRepository
                 ON l.target_type = 'comment'
                AND l.target_id = c.id
                AND l.user_id = ?
-            WHERE c.board_id = ?
-            ORDER BY c.created_at
-        ";
+            WHERE c.board_id IN ({$placeholders})
+            ORDER BY c.board_id, c.created_at, c.id";
 
-        $result = MySQL::query($query, [$userId ?? 0, $boardId]);
+        $rows = MySQL::query($query, [$userId ?? 0, ...$boardIds]);
 
-        $val = [];
-        foreach ($result as $row) {
-            $val[] = CommentDto::from($row);
+        $commentsByBoard = [];
+        foreach ($rows as $row) {
+            $commentsByBoard[$row['board_id']][] = CommentDto::from($row);
         }
 
-        return $val;
+        return $commentsByBoard;
     }
 
 

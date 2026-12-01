@@ -62,22 +62,37 @@ class BoardController
         $rawSearch = $_GET['search'] ?? '';
         $search = is_string($rawSearch) ? trim($rawSearch) : '';
 
-        $boards = $this->boardRepository->findAll(
-            communityId: $communityId,
-            communityPassword: $this->getCommunityPasswordHeader(),
-            userInfoDto: $userInfoDto,
-            search: $search,
-        );
+        $limit = min((int) ($_GET['limit'] ?? 5), 10);
+
+        $options = [
+            'communityId' => $communityId,
+            'communityPassword' => $this->getCommunityPasswordHeader(),
+            'userInfoDto' => $userInfoDto,
+            'search' => $search,
+            'cursor' => $_GET['cursor'] ?? '',
+            'limit' => $limit,
+            'sort' => $_GET['sort'] ?? 'latest',
+        ];
+
+        try {
+            $page = $this->boardRepository->findPage(...$options);
+        } catch (InvalidArgumentException $e) {
+            error_log('[BoardController::getAll] ' . $e->getMessage() . ' 최신순 첫 페이지를 조회합니다.');
+            $options['sort'] = 'latest';
+            $options['cursor'] = '';
+            $page = $this->boardRepository->findPage(...$options);
+        }
 
         $community = $this->communityRepository->findAll();
 
         $res = [
             'user' => [
-                'id' => $userInfoDto->id,
-                'email' => $userInfoDto->email,
-                'role' => $userInfoDto->role,
+                'id' => $userInfoDto?->id,
+                'email' => $userInfoDto?->email,
+                'role' => $userInfoDto?->role,
             ],
-            'boards' => $boards,
+            'boards' => $page['boards'],
+            'nextCursor' => $page['nextCursor'],
             'community' => $community,
         ];
 

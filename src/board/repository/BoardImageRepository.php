@@ -17,6 +17,29 @@ class BoardImageRepository
         );
     }
 
+    public function findByBoardIds(array $boardIds): array
+    {
+        if ($boardIds === []) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($boardIds), '?'));
+        $rows = MySQL::query(
+            "SELECT board_id, path
+            FROM board_images
+            WHERE board_id IN ({$placeholders}) AND path IS NOT NULL AND path <> ''
+            ORDER BY board_id, sort_order, id",
+            $boardIds
+        );
+
+        $imagesByBoard = [];
+        foreach ($rows as $row) {
+            $imagesByBoard[$row['board_id']][] = $row['path'];
+        }
+
+        return $imagesByBoard;
+    }
+
     public function saveAll(int $boardId, array $paths): array
     {
         $results = [];
