@@ -3,6 +3,7 @@
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/src/common/Env.php';
 
+use src\account\controller\AccountController;
 use src\admin\controller\AdminController;
 use src\auth\controller\AuthController;
 use src\board\controller\BoardController;
@@ -46,15 +47,38 @@ $session = new Session();
 $currentUser = null;
 
 // 로그
-error_log("\n=========================================");
 error_log("[REQUEST] {$method} {$uri}");
-error_log("[QUERY] " . json_encode($_GET, JSON_UNESCAPED_UNICODE));
-error_log("[POST / FormData] " . json_encode($_POST, JSON_UNESCAPED_UNICODE));
-error_log("\n=========================================");
 
 
 
 $baseUrl = "/index.php";
+
+
+if (str_starts_with($uri, $baseUrl . '/account')) {
+    $parts = explode($baseUrl . '/account', $uri, 2);
+
+    $currentUser = $session->getUserBySession($token) ??
+        throw new InvalidArgumentException('권한이 필요합니다', 401);
+
+
+    $controller = new AccountController();
+    if ($parts[1] === '/boards') {
+        if ($method === 'GET') {
+            $controller->getMyBoard($currentUser);
+        } else {
+            header('Allow: GET, OPTIONS');
+            not_found();
+        }
+    } elseif ($parts[1] === '/password') {
+        if ($method === 'PATCH') {
+            $controller->patchPassword($currentUser);
+        } else {
+            header('Allow: PATCH, OPTIONS');
+            not_found();
+        }
+    }
+    exit;
+}
 
 
 
