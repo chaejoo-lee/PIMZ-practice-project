@@ -9,6 +9,12 @@
     <script src="./js/config.js"></script>
     <link href="./css/output.css" rel="stylesheet" />
     <style>
+      @media (width >= 40rem) {
+        #sortOptions .sort[aria-pressed="true"] {
+          border-bottom: 2px solid currentColor;
+        }
+      }
+
       @media (width < 40rem) {
         #sortControl {
           position: relative;
@@ -41,9 +47,17 @@
         }
 
         #sortOptions .sort:hover,
-        #sortOptions .sort:focus-visible {
+        #sortOptions .sort:focus-visible,
+        #sortOptions .sort[aria-pressed="true"] {
           background: #242a2d;
         }
+      }
+
+      #noticeList [data-notice-content] {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
       }
     </style>
   </head>
@@ -81,21 +95,21 @@
           id="searchForm"
           action="index.html"
           method="get"
-          class="flex min-w-0 items-center rounded-full bg-[#252d30] max-sm:col-span-3 max-sm:row-start-2"
+          class="flex min-w-0 items-center rounded-full outline-none transition bg-[#252d30] max-sm:col-span-3 max-sm:row-start-2"
         >
           <input type="hidden" name="communityId" />
           <input type="hidden" name="sort" />
           <input
             id="search"
             name="search"
-            class="h-11 min-w-0 flex-1 rounded-full bg-transparent px-5 text-base text-white outline-none focus:ring-1 focus:ring-[#60737c] sm:px-4"
+            class="h-11 min-w-0 flex-1 rounded-full bg-transparent text-base text-white outline-none pl-4"
             type="search"
             placeholder="게시글 검색"
             aria-label="게시글 검색"
           />
           <button
             type="submit"
-            class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-bold text-[#b5c2c8] sm:px-4"
+            class="inline-flex gap-2.5 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-bold text-[#b5c2c8] sm:px-4"
             aria-label="검색"
           >
             <img
@@ -274,21 +288,21 @@
               <button
                 type="button"
                 data-sort="latest"
-                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
               >
                 최신
               </button>
               <button
                 type="button"
                 data-sort="popular"
-                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
               >
                 인기
               </button>
               <button
                 type="button"
                 data-sort="comments"
-                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
               >
                 댓글
               </button>
@@ -296,7 +310,7 @@
           </div>
           <div
             id="notices"
-            class="max-sm:col-start-1 max-sm:row-start-1 sm:col-span-2 sm:border-t sm:border-[#2a3033] sm:pt-4"
+            class="max-sm:col-start-1 max-sm:row-start-1 sm:col-span-2 sm:pt-4"
           >
             <button
               id="openNotices"
@@ -306,11 +320,6 @@
               class="flex min-h-7 w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-lg border-[#2a3033] px-3 text-left text-sm font-bold transition hover:bg-[#171c1e] sm:border sm:min-h-11 sm:gap-3 sm:px-4 sm:py-3 sm:text-base"
             >
               <span class="text-rose-500">공지사항</span>
-              <span
-                id="notices-count"
-                class="text-sm text-[#cbd5d9]"
-                aria-live="polite"
-              ></span>
             </button>
           </div>
         </div>
@@ -319,14 +328,7 @@
           class="grid gap-2 sm:gap-3"
           aria-live="polite"
         ></section>
-        <button
-          id="retryPosts"
-          type="button"
-          class="mt-3 rounded-lg border border-[#2a3033] px-4 py-2 text-sm"
-          hidden
-        >
-          게시글 다시 불러오기
-        </button>
+        <p id="postsStatus" role="status"></p>
         <div id="postsEnd" style="height: 1px" aria-hidden="true"></div>
       </main>
 
@@ -370,23 +372,30 @@
         <div
           id="noticeList"
           class="grid gap-3 overflow-y-auto overscroll-contain px-5 py-4 text-sm wrap-anywhere"
-          aria-live="polite"
-        ></div>
+        >
+          <section id="siteNotices" aria-labelledby="siteNoticesTitle">
+            <h3 id="siteNoticesTitle" class="mb-2 font-bold">전체 공지</h3>
+            <div data-notice-items class="grid gap-3" aria-live="polite"></div>
+            <p data-notice-status role="status"></p>
+          </section>
+          <section id="communityNotices" aria-labelledby="communityNoticesTitle" hidden>
+            <h3 id="communityNoticesTitle" class="mb-2 font-bold">커뮤니티 공지</h3>
+            <div data-notice-items class="grid gap-3" aria-live="polite"></div>
+            <p data-notice-status role="status"></p>
+            <div id="communityNoticesEnd" style="height: 1px" aria-hidden="true"></div>
+          </section>
+        </div>
       </div>
     </dialog>
 
     <template id="noticeItemTemplate">
-      <details class="rounded-lg border border-[#252c2f] px-4 py-3">
-        <summary data-notice-title class="cursor-pointer font-bold"></summary>
-        <p
-          data-notice-date
-          class="hidden text-right mt-2 text-xs text-[#9baab1]"
-        ></p>
+      <a class="block rounded-lg border border-[#252c2f] px-4 py-3 hover:bg-[#171c1e]">
+        <h4 data-notice-title class="font-bold"></h4>
         <p
           data-notice-content
           class="mt-2 whitespace-pre-wrap text-[#cbd5d9]"
         ></p>
-      </details>
+      </a>
     </template>
 
     <!-- 회원정보 -->
@@ -581,56 +590,116 @@
         if (!["latest", "popular", "comments"].includes(sort)) sort = "latest";
         var boardQuery = "";
         var noticeDialog = document.getElementById("noticeDialog");
-        var noticeList = $("#noticeList");
-        var noticeCount = $("#notices-count");
-        var noticeRequestPending = false;
+        var siteNoticeCommunityId = 1;
+        var siteNotices = createNoticeList("#siteNotices", siteNoticeCommunityId);
+        var communityNotices = createNoticeList("#communityNotices", active);
+        var hasCommunityNotices = active > 0 && active !== siteNoticeCommunityId;
+        var communityNoticesEnd = document.getElementById("communityNoticesEnd");
+        var noticeObserver = new IntersectionObserver(
+          function (entries) {
+            if (
+              noticeDialog.open &&
+              communityNotices.nextCursor !== null &&
+              entries.some(function (entry) {
+                return entry.isIntersecting;
+              })
+            ) {
+              loadNoticePage(communityNotices);
+            }
+          },
+          { root: document.getElementById("noticeList") },
+        );
+
+        $("#communityNotices").prop("hidden", !hasCommunityNotices);
+
+        function createNoticeList(selector, communityId) {
+          var $section = $(selector);
+          return {
+            communityId: communityId,
+            $items: $section.find("[data-notice-items]"),
+            $status: $section.find("[data-notice-status]"),
+            request: null,
+            loaded: false,
+            nextCursor: null,
+          };
+        }
+
+        function observeCommunityNotices() {
+          if (noticeDialog.open && communityNotices.nextCursor !== null) {
+            noticeObserver.observe(communityNoticesEnd);
+          }
+        }
+
+        function loadNoticePage(list) {
+          if (list.request) return;
+
+          var isCommunity = list === communityNotices;
+          if (isCommunity) noticeObserver.unobserve(communityNoticesEnd);
+          list.$status.text("공지를 불러오는 중입니다.");
+
+          var params = new URLSearchParams({
+            communityId: list.communityId,
+            limit: isCommunity ? 5 : 3,
+          });
+          if (list.nextCursor !== null) params.set("cursor", list.nextCursor);
+
+          var headers = getAuthHeaders();
+          var password = sessionStorage.getItem("community.password." + list.communityId);
+          if (password !== null) headers["Comunity-Password"] = password;
+
+          list.request = $.ajax({
+            url: API_BASE_URL + "/boards/notices?" + params.toString(),
+            type: "GET",
+            headers: headers,
+            dataType: "json",
+          })
+            .done(function (response) {
+              var body = response.body;
+              body.notices.forEach(function (notice) {
+                var item = cloneTemplate("#noticeItemTemplate");
+                var noticeParams = new URLSearchParams({
+                  id: notice.id,
+                  communityId: list.communityId,
+                });
+                item.attr("href", "board.html?" + noticeParams.toString());
+                item.find("[data-notice-title]").text(notice.title);
+                item.find("[data-notice-content]").text(notice.content);
+                list.$items.append(item);
+              });
+
+              list.$status.text(
+                !list.loaded && body.notices.length === 0 ? "등록된 공지가 없습니다." : "",
+              );
+              list.loaded = true;
+              list.nextCursor = isCommunity ? (body.nextCursor ?? null) : null;
+              if (isCommunity) observeCommunityNotices();
+            })
+            .fail(function (_xhr, status) {
+              if (status === "abort") return;
+              list.$status.text("공지를 불러오지 못했습니다.");
+            })
+            .always(function () {
+              list.request = null;
+            });
+        }
 
         noticeDialog.addEventListener("click", function (event) {
           if (event.target === noticeDialog) noticeDialog.close();
         });
 
-        function loadNotices() {
-          if (noticeRequestPending) return;
-          noticeRequestPending = true;
-          noticeList.text("공지를 불러오는 중입니다.");
-
-          $.getJSON(API_BASE_URL + "/notification")
-            .done(function (response) {
-              noticeCount.text(response.body.length + "개");
-              noticeList.empty();
-              if (response.body.length === 0) {
-                noticeList.text("등록된 공지가 없습니다.");
-                return;
-              }
-
-              response.body.forEach(function (notice) {
-                var item = cloneTemplate("#noticeItemTemplate");
-                item.find("[data-notice-title]").text(notice.title);
-                if (notice.created_at) {
-                  item
-                    .find("[data-notice-date]")
-                    .text(notice.created_at)
-                    .removeClass("hidden");
-                }
-                item.find("[data-notice-content]").text(notice.content);
-                noticeList.append(item);
-              });
-            })
-            .fail(function () {
-              noticeList.text(
-                "공지를 불러오지 못했습니다. 닫았다가 다시 열어주세요.",
-              );
-            })
-            .always(function () {
-              noticeRequestPending = false;
-            });
-        }
+        noticeDialog.addEventListener("close", function () {
+          noticeObserver.unobserve(communityNoticesEnd);
+        });
 
         $("#openNotices").on("click", function () {
           noticeDialog.showModal();
-          loadNotices();
+          if (!siteNotices.loaded) loadNoticePage(siteNotices);
+          if (hasCommunityNotices) {
+            if (!communityNotices.loaded) loadNoticePage(communityNotices);
+            else observeCommunityNotices();
+          }
         });
-        loadNotices();
+
 
         function getHistoryStorageKey() {
           if (
@@ -854,7 +923,6 @@
             var $button = $(this);
             var selected = $button.data("sort") === sort;
             $button
-              .toggleClass("bg-[#242a2d]", selected)
               .toggleClass("text-[#8ea0a8]", !selected)
               .attr("aria-pressed", String(selected));
             if (selected) {
@@ -921,6 +989,11 @@
               try {
                 localStorage.removeItem("SessionId");
                 sessionStorage.clear();
+                noticeObserver.unobserve(communityNoticesEnd);
+                if (communityNotices.request) communityNotices.request.abort();
+                communityNotices.loaded = false;
+                communityNotices.nextCursor = null;
+                communityNotices.$items.empty();
                 currentUser = null;
                 renderAuthUI();
                 renderUserHistory();
@@ -1119,7 +1192,7 @@
         function loadBoards(communityId, overridePassword, append) {
           if (append && (boardsRequest || nextCursor === null)) return;
           postsObserver.unobserve(postsEnd);
-          var $retry = $("#retryPosts").prop("hidden", true).off("click");
+          $("#postsStatus").text("");
 
           if (!append) {
             if (boardsRequest) boardsRequest.abort();
@@ -1206,9 +1279,7 @@
                 return;
               }
 
-              $retry.prop("hidden", false).one("click", function () {
-                loadBoards(communityId, overridePassword, append);
-              });
+              $("#postsStatus").text("게시글을 불러오지 못했습니다.");
             });
         }
 
