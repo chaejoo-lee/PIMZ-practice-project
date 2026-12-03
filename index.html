@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="overscroll-y-none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -8,80 +8,167 @@
     <script src="./js/jquery-3.5.1.js"></script>
     <script src="./js/config.js"></script>
     <link href="./css/output.css" rel="stylesheet" />
+    <style>
+      @media (width < 40rem) {
+        #sortControl {
+          position: relative;
+        }
+
+        #sortOptions {
+          position: absolute;
+          top: calc(100% + 0.375rem);
+          right: 0;
+          z-index: 10;
+          display: grid;
+          min-width: 9rem;
+          padding: 0.25rem;
+          border: 1px solid #2a3033;
+          border-radius: 0.75rem;
+          background: #161c1e;
+          box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+        }
+
+        #sortToggle[aria-expanded="false"] + #sortOptions {
+          display: none;
+        }
+
+        #sortOptions .sort {
+          min-height: 2.75rem;
+          padding-inline: 0.75rem;
+          border-radius: 0.5rem;
+          text-align: left;
+          font-size: 0.875rem;
+        }
+
+        #sortOptions .sort:hover,
+        #sortOptions .sort:focus-visible {
+          background: #242a2d;
+        }
+      }
+    </style>
   </head>
   <body
-    class="min-w-150 min-h-screen bg-[#0d1011] font-['Noto_Sans_KR',sans-serif] text-white antialiased"
+    class="min-h-screen bg-[#0d1011] font-['Noto_Sans_KR',sans-serif] text-white antialiased"
   >
     <header
-      class="fixed min-w-150 inset-x-0 top-0 z-50 h-16 border-t-4 border-[#303335] border-b border-[#2a3033] bg-[#0d1011]/95 backdrop-blur"
+      class="sticky top-0 z-50 h-28 border-t-4 border-[#303335] bg-[#0d1011]/95 backdrop-blur sm:h-16 sm:border-b sm:border-b-[#2a3033]"
     >
       <div
-        class="mx-auto flex h-15 max-w-370 items-center gap-3 px-4 sm:gap-4 sm:px-5"
+        class="grid h-full max-w-360 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-5 max-sm:grid-rows-[minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:pb-2 sm:gap-x-4 lg:px-6 2xl:max-w-384 2xl:px-8"
       >
-        <button
-          id="menuButton"
-          class="grid size-10 shrink-0 place-items-center rounded-full text-xl lg:hidden cursor-pointer"
-          aria-label="메뉴 열기"
-        >
-          <img
-            src="./css/icon/list.svg"
-            class="block size-4 shrink-0 brightness-0 invert"
-          />
-        </button>
-        <a
-          href="index.html"
-          class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-xl font-black tracking-[-.05em]"
-        >
-          <span class="hidden text-xl font-black md:inline lg:mr-32"
-            >EZ LINK</span
+        <div class="flex items-center gap-0.5 sm:gap-2">
+          <button
+            id="menuButton"
+            type="button"
+            class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full lg:hidden"
+            aria-label="게시판 메뉴"
+            aria-controls="sidebar"
+            aria-expanded="false"
           >
-        </a>
+            <img
+              src="./css/icon/list.svg"
+              alt=""
+              class="block size-4 shrink-0 brightness-0 invert"
+            />
+          </button>
+          <a
+            href="index.html"
+            class="inline-flex min-h-11 items-center whitespace-nowrap text-base font-black tracking-[-.05em] text-xl"
+            >EZ LINK</a
+          >
+        </div>
         <form
           id="searchForm"
-          class="relative flex min-w-0 flex-1 max-w-250 items-center"
+          class="flex min-w-0 items-center rounded-full bg-[#252d30] focus-within:ring-1 focus-within:ring-[#60737c] max-sm:col-span-3 max-sm:row-start-2"
         >
           <input
             id="search"
             name="search"
-            class="h-11 w-full min-w-0 rounded-full bg-[#252d30] pl-5 pr-14 text-white outline-none focus:ring-1 focus:ring-[#60737c]"
+            class="h-11 min-w-0 flex-1 rounded-full bg-transparent px-5 text-base text-white outline-none sm:px-4"
             type="search"
             placeholder="게시글 검색"
+            aria-label="게시글 검색"
           />
           <button
             type="submit"
-            class="absolute right-3 shrink-0 whitespace-nowrap text-sm font-bold text-[#b5c2c8]"
+            class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-bold text-[#b5c2c8] sm:px-4"
+            aria-label="검색"
           >
-            검색
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+              class="size-4 sm:hidden"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </svg>
+            <span class="hidden sm:inline">검색</span>
           </button>
         </form>
-        <a
-          id="writeLink"
-          href="write.html"
-          class="shrink-0 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-sm font-black text-[#101314]"
-          >글쓰기</a
+        <div
+          id="headerActions"
+          class="flex h-full min-w-0 items-center justify-end gap-0.5 max-sm:col-start-3 max-sm:row-start-1 sm:gap-2"
         >
-        <a
-          href="signin.html"
-          data-auth-link="signin"
-          class="shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold text-[#cbd5d9] hover:bg-[#242a2c]"
-          >로그인</a
-        >
+          <a
+            href="signin.html"
+            data-auth-link="signin"
+            hidden
+            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-2 text-sm font-bold text-[#cbd5d9] hover:bg-[#242a2c] sm:order-2 sm:px-3"
+            >로그인</a
+          >
+          <div class="relative flex h-full items-center">
+            <button
+              id="headerMenuButton"
+              type="button"
+              class="grid h-full w-11 cursor-pointer place-items-center sm:hidden"
+              aria-label="더보기"
+              aria-controls="headerActionMenu"
+              aria-expanded="false"
+            >
+              <img
+                src="./css/icon/ellipsis.svg"
+                alt=""
+                class="size-5 brightness-0 invert"
+              />
+            </button>
+            <div
+              id="headerActionMenu"
+              class="absolute top-full right-0 z-10 grid hidden w-40 gap-1 rounded-xl border border-[#2a3033] bg-[#161c1e] p-1.5 shadow-lg sm:static sm:mt-0 sm:flex sm:w-auto sm:items-center sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
+            >
+              <a
+                id="writeLink"
+                href="write.html"
+                class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm font-black text-white hover:bg-[#242a2c] sm:rounded-full sm:bg-white sm:px-4 sm:text-[#101314] sm:hover:bg-slate-200"
+                >글쓰기</a
+              >
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
     <div
-      class="mx-auto grid max-w-360 grid-cols-[minmax(220px,1fr)_minmax(0,780px)_minmax(240px,1fr)] gap-8 px-5 pt-23 pb-20 max-lg:block max-lg:px-4"
+      class="mx-auto max-w-360 px-4 pt-4 pb-16 sm:pt-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[14rem_minmax(0,1fr)_15rem] xl:gap-8 2xl:max-w-384 2xl:grid-cols-[15rem_minmax(0,1fr)_16rem] 2xl:px-8"
     >
+      <div
+        id="sidebarBackdrop"
+        class="fixed inset-0 z-30 hidden bg-[#0d1011]/35 backdrop-blur-[3px] lg:hidden"
+        aria-hidden="true"
+      ></div>
       <aside
         id="sidebar"
-        class="sticky top-22 h-fit p-3 max-lg:fixed max-lg:top-16.25 max-lg:bottom-0 max-lg:left-0 max-lg:z-40 max-lg:w-72 max-lg:-translate-x-full max-lg:overflow-y-auto max-lg:border-r max-lg:border-[#252b2e] max-lg:bg-[#101415] max-lg:[&.open]:translate-x-0"
+        class="invisible fixed top-28 bottom-0 left-0 z-40 w-72 max-w-full -translate-x-full overflow-y-auto overscroll-contain border-r border-[#252b2e] bg-[#101415] p-3 sm:top-16 lg:visible lg:sticky lg:top-20 lg:bottom-auto lg:left-auto lg:z-auto lg:h-fit lg:max-h-[calc(100dvh-6rem)] lg:w-auto lg:translate-x-0 lg:border-0 lg:bg-transparent lg:p-0 [&.open]:visible [&.open]:translate-x-0"
       >
         <h2 class="font-black text-white">
           <button
             type="button"
-            class="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left"
+            class="flex min-h-11 w-full cursor-pointer items-center justify-between px-3 py-2 text-left"
             data-board-section-toggle
-            aria-controls="nomalBoards"
+            aria-controls="boards"
             aria-expanded="true"
           >
             게시판
@@ -100,51 +187,66 @@
             type="search"
             placeholder="게시판 검색..."
             aria-label="게시판 검색"
-            class="h-9 w-full rounded-xl bg-[#1a2023] pl-3 pr-8 text-xs text-white placeholder-[#7f9199] outline-none ring-1 ring-[#273033] transition focus:ring-[#60737c]"
+            class="h-11 w-full rounded-xl bg-[#1a2023] pl-3 pr-12 text-base text-white lg:text-sm placeholder-[#7f9199] outline-none transition focus:ring-[#60737c]"
           />
           <button
             id="clearBoardSearchBtn"
             type="button"
             aria-label="게시판 검색어 지우기"
-            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8ea0a9] hover:text-white"
+            class="absolute inset-y-0 right-1 hidden w-11 cursor-pointer text-sm font-bold text-[#8ea0a9] hover:text-white"
           >
             ✕
           </button>
         </div>
 
-        <!-- 일반 게시판 스크롤 목록 -->
-        <nav
-          id="nomalBoards"
-          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto pr-1 [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#2c3539] hover:[&::-webkit-scrollbar-thumb]:bg-[#3d494f]"
-        ></nav>
-        <h2 class="mt-4 font-black text-white">
-          <button
-            type="button"
-            class="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left"
-            data-board-section-toggle
-            aria-controls="boards"
-            aria-expanded="true"
-          >
-            비밀 게시판
-            <img
-              src="./css/icon/minus.svg"
-              alt=""
-              class="size-4 shrink-0 brightness-0 invert"
-            />
-          </button>
-        </h2>
-        <!-- 비밀 게시판 스크롤 목록 -->
-        <nav
-          id="boards"
-          class="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto pr-1 [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#2c3539] hover:[&::-webkit-scrollbar-thumb]:bg-[#3d494f]"
-        ></nav>
+        <!-- 게시판 스크롤 목록 -->
+        <nav id="boards" class="grid gap-1"></nav>
+        <section class="mt-4 xl:hidden">
+          <h2 class="font-black text-white">
+            <button
+              type="button"
+              class="flex min-h-11 w-full cursor-pointer items-center justify-between px-3 py-2 text-left"
+              data-board-section-toggle
+              aria-controls="sidebarHistory"
+              aria-expanded="false"
+            >
+              히스토리
+              <img
+                src="./css/icon/plus.svg"
+                alt=""
+                class="size-4 shrink-0 brightness-0 invert"
+              />
+            </button>
+          </h2>
+          <div id="sidebarHistory" hidden>
+            <ul id="sidebarHistoryList" class="grid gap-1"></ul>
+            <p
+              id="sidebarHistoryEmpty"
+              class="px-3 py-2 text-xs text-[#8ea0a9]"
+            >
+              아직 방문한 게시글이 없습니다.
+            </p>
+          </div>
+        </section>
       </aside>
 
-      <main class="min-w-0">
+      <div
+        id="pullRefreshIndicator"
+        class="pointer-events-none fixed top-28 left-1/2 z-20 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-[#2a3033] bg-[#161c1e] shadow-lg hidden sm:top-16"
+      >
+        <img
+          id="pullRefreshIcon"
+          src="./css/icon/refresh-ccw.svg"
+          alt=""
+          class="size-5 brightness-0 invert"
+        />
+        <span id="pullRefreshStatus" class="sr-only" role="status"></span>
+      </div>
+      <main id="postFeed" class="min-w-0">
         <div
-          class="mb-14 flex items-center justify-between gap-3 border-b border-[#2a3033] py-5"
+          class="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 max-sm:border-b max-sm:border-[#2a3033] max-sm:pb-3 sm:mb-6 sm:gap-x-3 sm:gap-y-4"
         >
-          <div class="flex min-w-0 flex-1 items-center gap-2">
+          <div class="hidden min-w-0 items-center gap-2 sm:col-span-1 sm:flex">
             <span id="communityTitleSecret" class="hidden shrink-0">
               <img
                 src="css/icon/lock.svg"
@@ -152,51 +254,83 @@
                 class="block size-5 shrink-0 brightness-0 invert"
               />
             </span>
-            <h1 id="communityTitle" class="truncate text-2xl font-black">
+            <h1
+              id="communityTitle"
+              class="min-w-0 wrap-anywhere text-xl font-black sm:text-2xl"
+            >
               전체
             </h1>
           </div>
-          <div class="flex shrink-0 items-center gap-1">
+          <div
+            id="sortControl"
+            class="justify-self-end max-sm:col-start-2 max-sm:row-start-1"
+          >
             <button
+              id="sortToggle"
               type="button"
-              data-sort="latest"
-              class="sort shrink-0 whitespace-nowrap rounded-full bg-[#242a2d] px-3 py-1.5 text-sm font-bold"
+              class="inline-flex min-h-7 cursor-pointer items-center gap-2 px-3 text-sm font-bold sm:hidden"
+              aria-controls="sortOptions"
+              aria-expanded="false"
+              aria-label="정렬 기준: 최신"
             >
-              최신순
+              <span id="sortLabel">최신</span>
+              <img
+                src="./css/icon/chevron-down.svg"
+                class="block size-4 shrink-0 brightness-0 invert"
+              />
             </button>
-            <button
-              type="button"
-              data-sort="popular"
-              class="sort shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+            <div
+              id="sortOptions"
+              class="flex flex-wrap items-stretch gap-1 sm:items-center"
             >
-              인기순
-            </button>
+              <button
+                type="button"
+                data-sort="latest"
+                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+              >
+                최신
+              </button>
+              <button
+                type="button"
+                data-sort="popular"
+                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+              >
+                인기
+              </button>
+              <button
+                type="button"
+                data-sort="comments"
+                class="sort min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+              >
+                댓글
+              </button>
+            </div>
+          </div>
+          <div
+            id="notices"
+            class="max-sm:col-start-1 max-sm:row-start-1 sm:col-span-2 sm:border-t sm:border-[#2a3033] sm:pt-4"
+          >
             <button
+              id="openNotices"
               type="button"
-              data-sort="comments"
-              class="sort shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-[#8ea0a8]"
+              aria-haspopup="dialog"
+              aria-controls="noticeDialog"
+              class="flex min-h-7 w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-lg border-[#2a3033] px-3 text-left text-sm font-bold transition hover:bg-[#171c1e] sm:border sm:min-h-11 sm:gap-3 sm:px-4 sm:py-3 sm:text-base"
             >
-              댓글순
+              <span class="text-rose-500">공지사항</span>
+              <span
+                id="notices-count"
+                class="text-sm text-[#cbd5d9]"
+                aria-live="polite"
+              ></span>
             </button>
           </div>
         </div>
-        <div id="notices" class="mb-6">
-          <button
-            id="openNotices"
-            type="button"
-            aria-haspopup="dialog"
-            aria-controls="noticeDialog"
-            class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#2a3033] px-4 py-3 text-left font-bold transition hover:bg-[#171c1e]"
-          >
-            <span class="text-rose-500">공지사항</span>
-            <span
-              id="notices-count"
-              class="text-sm text-[#cbd5d9]"
-              aria-live="polite"
-            ></span>
-          </button>
-        </div>
-        <section id="posts" class="grid gap-3" aria-live="polite"></section>
+        <section
+          id="posts"
+          class="grid gap-2 sm:gap-3"
+          aria-live="polite"
+        ></section>
         <button
           id="retryPosts"
           type="button"
@@ -208,13 +342,15 @@
         <div id="postsEnd" style="height: 1px" aria-hidden="true"></div>
       </main>
 
-      <div class="sticky top-24 h-fit p-5 max-lg:hidden">
+      <div
+        class="hidden xl:sticky xl:top-20 xl:block xl:h-fit xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto"
+      >
         <div class="flex items-center justify-between gap-2">
           <h2 class="whitespace-nowrap font-black">히스토리</h2>
           <button
             id="clearHistoryBtn"
             type="button"
-            class="shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold text-[#8ea0a9] transition hover:bg-[#171c1e] hover:text-white"
+            class="min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2 text-sm font-bold text-[#8ea0a9] transition hover:bg-[#171c1e] hover:text-white"
           >
             전체 삭제
           </button>
@@ -237,7 +373,7 @@
             <button
               type="submit"
               autofocus
-              class="cursor-pointer px-3 py-1.5 text-xs font-bold text-[#cbd5d9] transition"
+              class="min-h-11 cursor-pointer px-3 text-sm font-bold text-[#cbd5d9]"
             >
               닫기
             </button>
@@ -269,16 +405,16 @@
     <template id="headerLoggedInTemplate">
       <span
         data-dynamic-auth="email"
-        class="max-w-40 shrink-0 truncate text-sm text-slate-400 max-md:hidden"
+        class="hidden max-w-32 shrink-0 truncate text-sm text-slate-400 xl:block"
       ></span>
       <a
         data-dynamic-auth="admin"
         href="admin.html"
-        class="hidden shrink-0 items-center gap-1 whitespace-nowrap"
+        class="hidden min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 hover:bg-[#242a2c] sm:gap-1 sm:px-2"
       >
         <img
           src="css/icon/crown.svg"
-          alt="관리자"
+          alt=""
           class="block size-4 shrink-0 brightness-0 invert"
         />
         <span class="whitespace-nowrap text-sm font-bold text-orange-500">
@@ -288,7 +424,7 @@
       <button
         data-dynamic-auth="logout"
         type="button"
-        class="shrink-0 whitespace-nowrap text-sm text-slate-400 hover:text-white"
+        class="min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 text-left text-sm text-slate-400 hover:bg-[#242a2c] hover:text-white sm:px-2"
       >
         로그아웃
       </button>
@@ -333,7 +469,7 @@
           <div class="flex items-center justify-between gap-2">
             <span
               data-history-community
-              class="inline-block rounded-md bg-[#222a2e] px-2 py-0.5 text-[11px] font-bold text-white"
+              class="inline-block max-w-full truncate rounded-md bg-[#222a2e] px-2 py-0.5 text-xs font-bold text-white"
             ></span>
           </div>
           <p
@@ -370,39 +506,50 @@
     <template id="postTemplate">
       <article class="min-w-0 border-b border-b-mist-500">
         <div
-          class="min-w-0 rounded-2xl p-5 transition-colors hover:bg-mist-600/20"
+          class="min-w-0 rounded-2xl px-2 py-3 transition-colors hover:bg-mist-600/20 sm:px-5 sm:py-4"
         >
-          <div class="mb-3 flex items-center justify-between gap-2 text-sm">
-            <div class="flex min-w-0 items-center gap-2">
-              <span data-author class="truncate"> </span> •
+          <div
+            class="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs sm:mb-3 sm:gap-y-2 sm:text-sm"
+          >
+            <div
+              class="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1"
+            >
+              <span data-author class="min-w-0 max-w-full truncate"> </span>
               <span
                 data-secret
                 class="hidden shrink-0 text-xs font-bold text-amber-300"
               >
               </span>
-              <span data-date class="shrink-0 whitespace-nowrap text-[#7f9199]">
-              </span>
+              <time
+                data-date
+                class="min-w-0 max-w-full wrap-anywhere text-[#7f9199]"
+              ></time>
             </div>
             <span
               data-category
-              class="shrink-0 whitespace-nowrap rounded-full bg-[#273033] px-2.5 py-1 font-bold text-white"
+              class="min-w-0 max-w-full truncate rounded-full bg-[#273033] px-2 py-0.5 font-bold text-white sm:px-2.5 sm:py-1"
             >
               커뮤니티
             </span>
           </div>
           <a data-link class="block min-w-0">
-            <h2 data-title class="break-words text-xl font-black"></h2>
+            <h2
+              data-title
+              class="line-clamp-2 wrap-anywhere text-base font-black sm:line-clamp-none sm:text-xl"
+            ></h2>
             <p
               data-excerpt
-              class="mt-2 line-clamp-2 break-words leading-7 text-[#aebbc0]"
+              class="mt-1 line-clamp-2 wrap-anywhere text-sm leading-5 text-[#aebbc0] sm:mt-2 sm:text-base sm:leading-7"
             ></p>
             <img
               data-image
-              class="mt-4 max-h-105 w-full rounded-2xl bg-mist-800 object-contain object-center"
+              class="mt-2 max-h-48 w-full rounded-xl bg-mist-800 object-contain object-center sm:mt-4 sm:max-h-105 sm:rounded-2xl"
               alt="게시글 이미지"
             />
           </a>
-          <div class="mt-4 flex gap-4 text-sm font-bold text-[#91a1a8]">
+          <div
+            class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold text-[#91a1a8] sm:mt-4 sm:gap-x-4 sm:text-sm"
+          >
             <span data-votes class="whitespace-nowrap"> </span>
             <span data-comments class="whitespace-nowrap"> </span>
           </div>
@@ -540,6 +687,42 @@
           });
         }
 
+        function formatPostAge(timestamp, now) {
+          var minutes = Math.floor((now - timestamp) / 60000);
+          if (minutes < 1) return "방금 전";
+          if (minutes < 60) return minutes + "분 전";
+
+          var hours = Math.floor(minutes / 60);
+          if (hours < 24) return hours + "시간 전";
+          return Math.floor(hours / 24) + "일 전";
+        }
+
+        function setPostDate($time, createdAt) {
+          if (!createdAt) return;
+
+          var value = createdAt.trim().replace(" ", "T");
+          // DB timestamps without a time zone use Korea Standard Time.
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value)) {
+            value += "+09:00";
+          }
+
+          var timestamp = Date.parse(value);
+          if (!Number.isFinite(timestamp)) return;
+
+          $time
+            .attr("datetime", new Date(timestamp).toISOString())
+            .attr("title", createdAt)
+            .text(formatPostAge(timestamp, Date.now()));
+        }
+
+        window.setInterval(function () {
+          var now = Date.now();
+          $("#posts [data-date][datetime]").each(function () {
+            var label = formatPostAge(Date.parse(this.dateTime), now);
+            if (this.textContent !== label) this.textContent = label;
+          });
+        }, 30000);
+
         function getSessionId() {
           return localStorage.getItem("SessionId") || "";
         }
@@ -566,6 +749,114 @@
           }
         }
 
+        var postFeed = document.getElementById("postFeed");
+        var pullRefreshIndicator = document.getElementById(
+          "pullRefreshIndicator",
+        );
+        var pullRefreshIcon = document.getElementById("pullRefreshIcon");
+        var pullRefreshStatus = document.getElementById("pullRefreshStatus");
+        var pullStart = null;
+        var pullDistance = 0;
+        var refreshThreshold = 72;
+        var refreshing = false;
+
+        function resetPullRefresh() {
+          pullStart = null;
+          pullDistance = 0;
+          postFeed.classList.add("motion-safe:transition-transform");
+          postFeed.style.transform = "";
+          pullRefreshIndicator.classList.add("hidden");
+          pullRefreshStatus.textContent = "";
+        }
+
+        postFeed.addEventListener(
+          "touchstart",
+          function (event) {
+            if (refreshing) return;
+
+            resetPullRefresh();
+            if (window.scrollY > 0 || event.touches.length !== 1) return;
+
+            pullStart = event.touches[0];
+          },
+          { passive: true },
+        );
+
+        postFeed.addEventListener(
+          "touchmove",
+          function (event) {
+            if (!pullStart) return;
+            if (window.scrollY > 0 || event.touches.length !== 1) {
+              resetPullRefresh();
+              return;
+            }
+
+            var touch = event.touches[0];
+            var distance = touch.clientY - pullStart.clientY;
+            var horizontal = Math.abs(touch.clientX - pullStart.clientX);
+            if (
+              distance < -8 ||
+              (horizontal > 8 && horizontal > Math.abs(distance))
+            ) {
+              resetPullRefresh();
+              return;
+            }
+
+            pullDistance = distance;
+            var isPulling = distance > 8;
+            if (isPulling && event.cancelable) event.preventDefault();
+
+            var offset = Math.min(96, Math.max(0, distance - 8) * 0.75);
+            postFeed.classList.remove("motion-safe:transition-transform");
+            postFeed.style.transform = offset
+              ? "translateY(" + offset + "px)"
+              : "";
+            pullRefreshIndicator.classList.toggle("hidden", !isPulling);
+            if (!isPulling) return;
+
+            pullRefreshIndicator.style.transform =
+              "translateY(" +
+              Math.max(0, (offset - pullRefreshIndicator.offsetHeight) / 2) +
+              "px)";
+            pullRefreshIndicator.style.opacity = Math.min(1, offset / 40);
+            pullRefreshIcon.style.rotate =
+              (-360 * distance) / refreshThreshold + "deg";
+
+            var label =
+              distance >= refreshThreshold
+                ? "놓으면 새로고침"
+                : "당겨서 새로고침";
+            if (pullRefreshStatus.textContent !== label) {
+              pullRefreshStatus.textContent = label;
+            }
+          },
+          { passive: false },
+        );
+
+        postFeed.addEventListener("touchend", function () {
+          if (refreshing) return;
+
+          if (pullDistance >= refreshThreshold) {
+            refreshing = true;
+            pullStart = null;
+            pullRefreshStatus.textContent = "새로고침 중…";
+            pullRefreshIcon.classList.add("motion-safe:animate-spin");
+            window.setTimeout(function () {
+              window.location.reload();
+            }, 300);
+            return;
+          }
+
+          resetPullRefresh();
+        });
+        postFeed.addEventListener("touchcancel", resetPullRefresh);
+
+        var $sortToggle = $("#sortToggle");
+
+        function setSortMenuOpen(isOpen) {
+          $sortToggle.attr("aria-expanded", String(isOpen));
+        }
+
         function syncSortButtons() {
           $(".sort").each(function () {
             var $button = $(this);
@@ -574,6 +865,11 @@
               .toggleClass("bg-[#242a2d]", selected)
               .toggleClass("text-[#8ea0a8]", !selected)
               .attr("aria-pressed", String(selected));
+            if (selected) {
+              var label = $button.text().trim();
+              $("#sortLabel").text(label);
+              $sortToggle.attr("aria-label", "정렬 기준: " + label);
+            }
           });
         }
 
@@ -645,8 +941,8 @@
 
         function renderAuthUI() {
           try {
-            var $headerInner = $("header > div");
-            $headerInner.find("[data-dynamic-auth]").remove();
+            var $headerActions = $("#headerActions");
+            $headerActions.find("[data-dynamic-auth]").remove();
 
             var $userStatus = $("#userStatusText");
             var $userActions = $("#userActions").empty();
@@ -656,7 +952,9 @@
             var actionsGuestTpl = $("#userActionsGuestTemplate")[0];
 
             if (currentUser) {
-              $headerInner.find('[data-auth-link="signin"]').addClass("hidden");
+              $headerActions
+                .find('[data-auth-link="signin"]')
+                .prop("hidden", true);
 
               if (headerLoggedInTpl && headerLoggedInTpl.content) {
                 var $headerFrag = $(headerLoggedInTpl.content.cloneNode(true));
@@ -675,7 +973,7 @@
                   .find('[data-dynamic-auth="logout"]')
                   .on("click", handleLogout);
 
-                $headerInner.append($headerFrag);
+                $("#headerActionMenu").append($headerFrag);
               }
 
               $userStatus.text(
@@ -694,9 +992,10 @@
                 $userActions.append($actionsFrag);
               }
             } else {
-              $headerInner
+              $headerActions
                 .find('[data-auth-link="signin"]')
-                .removeClass("hidden");
+                .prop("hidden", false);
+              setHeaderMenuOpen(false);
 
               $userStatus.text("비로그인 상태 · 글 읽기가 가능합니다.");
               $userActions.removeClass("grid-cols-1").addClass("grid-cols-2");
@@ -735,7 +1034,7 @@
               syncCommunityHeader();
               renderCommunitiesSidebar();
               syncBoardUrl();
-              $("#sidebar").removeClass("open");
+              setSidebarOpen(false);
             });
           });
 
@@ -744,8 +1043,7 @@
 
         function renderCommunitiesSidebar() {
           try {
-            var $normalBoards = $("#nomalBoards").empty();
-            var $secretBoards = $("#boards").empty();
+            var $boards = $("#boards").empty();
             var templateEl = $("#boardItemTemplate")[0];
             var normalizedQuery = String(boardQuery || "")
               .trim()
@@ -753,62 +1051,31 @@
 
             $("#clearBoardSearchBtn").toggleClass("hidden", !normalizedQuery);
 
-            var allCommunities = communities || [];
-            var normalList = allCommunities.filter(function (c) {
-              return !Boolean(c.is_secret);
-            });
-            var secretList = allCommunities.filter(function (c) {
-              return Boolean(c.is_secret);
-            });
-
+            var boardList = communities || [];
             if (normalizedQuery) {
-              normalList = normalList.filter(function (c) {
-                return String(c.title || "")
-                  .toLowerCase()
-                  .includes(normalizedQuery);
-              });
-              secretList = secretList.filter(function (c) {
+              boardList = boardList.filter(function (c) {
                 return String(c.title || "")
                   .toLowerCase()
                   .includes(normalizedQuery);
               });
             } else {
-              normalList = [{ id: 0, title: "전체", is_secret: false }].concat(
-                normalList,
+              boardList = [{ id: 0, title: "전체", is_secret: false }].concat(
+                boardList,
               );
             }
 
-            if (!normalList.length) {
-              $normalBoards.append(
+            if (!boardList.length) {
+              $boards.append(
                 $("<p>")
                   .addClass("px-3 py-4 text-center text-xs text-[#8ea0a9]")
-                  .text(
-                    normalizedQuery
-                      ? "일치하는 게시판이 없습니다."
-                      : "등록된 게시판이 없습니다.",
-                  ),
+                  .text("일치하는 게시판이 없습니다."),
               );
-            } else {
-              normalList.forEach(function (c) {
-                $normalBoards.append(createBoardButtonElement(c, templateEl));
-              });
+              return;
             }
 
-            if (!secretList.length) {
-              $secretBoards.append(
-                $("<p>")
-                  .addClass("px-3 py-4 text-center text-xs text-[#8ea0a9]")
-                  .text(
-                    normalizedQuery
-                      ? "일치하는 비밀 게시판이 없습니다."
-                      : "등록된 비밀 게시판이 없습니다.",
-                  ),
-              );
-            } else {
-              secretList.forEach(function (c) {
-                $secretBoards.append(createBoardButtonElement(c, templateEl));
-              });
-            }
+            boardList.forEach(function (c) {
+              $boards.append(createBoardButtonElement(c, templateEl));
+            });
           } catch (err) {
             logException("renderCommunitiesSidebar", err, {
               active: active,
@@ -1028,9 +1295,11 @@
         function renderUserHistory() {
           try {
             var $container = $("#userHistory").empty();
+            var $sidebarList = $("#sidebarHistoryList").empty();
             var historyList = loadHistoryFromStorage();
 
             $("#clearHistoryBtn").toggleClass("hidden", !historyList.length);
+            $("#sidebarHistoryEmpty").prop("hidden", historyList.length > 0);
 
             if (!historyList.length) {
               var $empty = cloneTemplate("#historyEmptyTemplate");
@@ -1039,7 +1308,7 @@
               return;
             }
 
-            historyList.forEach(function (item) {
+            historyList.forEach(function (item, index) {
               var targetId = Number((item && item.id) || 0);
               var targetCommunityId = Number((item && item.communityId) || 0);
               var href =
@@ -1047,11 +1316,13 @@
                 targetId +
                 (targetCommunityId ? "&communityId=" + targetCommunityId : "");
 
+              var community = (item && item.community) || "일반";
+              var title = (item && item.title) || "제목 없음";
               var $card = cloneTemplate("#historyCardTemplate");
               $card.find("[data-history-link]").attr("href", href);
               $card
                 .find("[data-history-community]")
-                .text((item && item.community) || "일반")
+                .text(community)
                 .css(
                   "background-color",
                   (item && item.communityColor) || DEFAULT_COMMUNITY_COLOR,
@@ -1059,14 +1330,31 @@
               $card
                 .find("[data-history-author]")
                 .text((item && item.author) || "익명");
-              $card
-                .find("[data-history-title]")
-                .text((item && item.title) || "제목 없음");
+              $card.find("[data-history-title]").text(title);
               $card
                 .find("[data-history-summary]")
                 .text((item && item.summary) || "본문 내용 없음");
 
               $container.append($card);
+
+              if (index < 5) {
+                var $link = $("<a>", {
+                  href: href,
+                  class:
+                    "flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 hover:bg-mist-800",
+                });
+                $link.append(
+                  $("<span>", {
+                    class: "w-20 shrink-0 truncate text-xs text-[#9baab1]",
+                    text: community,
+                  }),
+                  $("<span>", {
+                    class: "min-w-0 truncate text-sm font-bold text-white",
+                    text: title,
+                  }),
+                );
+                $sidebarList.append($("<li>").append($link));
+              }
             });
           } catch (err) {
             logException("renderUserHistory", err);
@@ -1109,7 +1397,7 @@
                 $node.find("[data-secret]").removeClass("hidden");
               }
 
-              $node.find("[data-date]").text(p.createdAt || "");
+              setPostDate($node.find("[data-date]"), p.createdAt);
 
               var postHref =
                 "board.html?id=" + p.id + "&communityId=" + targetCommunityId;
@@ -1206,17 +1494,98 @@
             );
         });
 
-        $("#menuButton").on("click", function () {
-          $("#sidebar").toggleClass("open");
+        function setHeaderMenuOpen(isOpen) {
+          $("#headerActionMenu").toggleClass("hidden", !isOpen);
+          $("#headerMenuButton").attr("aria-expanded", String(isOpen));
+        }
+
+        $("#headerMenuButton").on("click", function () {
+          setHeaderMenuOpen($(this).attr("aria-expanded") !== "true");
         });
+
+        $(document).on("click keydown", function (event) {
+          var $button = $("#headerMenuButton");
+          if ($button.attr("aria-expanded") !== "true") return;
+
+          if (event.type === "keydown" && event.key === "Escape") {
+            setHeaderMenuOpen(false);
+            $button.trigger("focus");
+          } else if (
+            event.type === "click" &&
+            !$(event.target).closest("#headerMenuButton, #headerActionMenu")
+              .length
+          ) {
+            setHeaderMenuOpen(false);
+          }
+        });
+
+        window
+          .matchMedia("(min-width: 40rem)")
+          .addEventListener("change", function () {
+            setHeaderMenuOpen(false);
+            setSortMenuOpen(false);
+          });
+
+        function setSidebarOpen(isOpen) {
+          $("#sidebar").toggleClass("open", isOpen);
+          $("#sidebarBackdrop").toggleClass("hidden", !isOpen);
+          $("#menuButton").attr("aria-expanded", String(isOpen));
+        }
+
+        $("#menuButton").on("click", function () {
+          setSidebarOpen($(this).attr("aria-expanded") !== "true");
+        });
+
+        $(document).on("click keydown", function (event) {
+          var $button = $("#menuButton");
+          if ($button.attr("aria-expanded") !== "true") return;
+
+          if (event.type === "keydown" && event.key === "Escape") {
+            setSidebarOpen(false);
+            $button.trigger("focus");
+          } else if (
+            event.type === "click" &&
+            !$(event.target).closest("#menuButton, #sidebar").length
+          ) {
+            setSidebarOpen(false);
+          }
+        });
+
+        window
+          .matchMedia("(min-width: 64rem)")
+          .addEventListener("change", function () {
+            setSidebarOpen(false);
+          });
 
         $("#clearHistoryBtn").on("click", function () {
           clearAllHistory();
         });
 
+        $sortToggle.on("click", function () {
+          setSortMenuOpen($sortToggle.attr("aria-expanded") !== "true");
+        });
+
+        $(document).on("click keydown", function (event) {
+          if ($sortToggle.attr("aria-expanded") !== "true") return;
+
+          if (event.type === "keydown" && event.key === "Escape") {
+            setSortMenuOpen(false);
+            $sortToggle.trigger("focus");
+          } else if (
+            event.type === "click" &&
+            !$(event.target).closest("#sortControl").length
+          ) {
+            setSortMenuOpen(false);
+          }
+        });
+
         $(".sort").on("click", function () {
           sort = $(this).data("sort");
           syncSortButtons();
+          if ($sortToggle.attr("aria-expanded") === "true") {
+            setSortMenuOpen(false);
+            $sortToggle.trigger("focus");
+          }
           syncBoardUrl();
           loadBoards(active);
         });
