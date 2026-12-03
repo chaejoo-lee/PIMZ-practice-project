@@ -104,6 +104,33 @@ class BoardController
     }
 
 
+    public function getNotices(?UserInfoDto $userInfoDto): void
+    {
+        $cursor = $_GET['cursor'] ?? '';
+        if (!is_string($cursor)) {
+            throw new InvalidArgumentException('올바른 공지글 커서를 입력해주세요.', 400);
+        }
+
+        $page = $this->boardRepository->findPage(
+            communityId: (int) ($_GET['communityId'] ?? 1),
+            communityPassword: $this->getCommunityPasswordHeader(),
+            userInfoDto: $userInfoDto,
+            cursor: $cursor,
+            limit: min((int) ($_GET['limit'] ?? 5), 10),
+            type: 'NOTI',
+        );
+
+        JsonResponse::send(
+            status: 200,
+            message: '공지글 조회 완료',
+            body: [
+                'notices' => $page['boards'],
+                'nextCursor' => $page['nextCursor'],
+            ],
+        );
+    }
+
+
     /**
      * GET 요청 처리: 
      */
@@ -278,6 +305,7 @@ class BoardController
     {
         $title = $_POST['title'] ?? '';
         $content = $_POST['content'] ?? '';
+        $notice = ((bool) $_POST['is_notice']) ? "NOTI" : "POST";
         $images = $_FILES['images'] ?? [];
         $communityId = (int) ($_POST['community_id'] ?? 0);
 
@@ -285,6 +313,10 @@ class BoardController
 
         if (empty($userInfoDto->id)) {
             throw new InvalidArgumentException("접근 권한이 없습니다.", 401);
+        }
+
+        if ($notice && $userInfoDto->role !== "admin") {
+            throw new InvalidArgumentException("관리자 권한이 필요합니다.", 403);
         }
 
         if ($communityId <= 0 || $title === '' || $content === '') {
@@ -302,6 +334,7 @@ class BoardController
             title: $title,
             content: $content,
             communityId: $communityId,
+            notice: $notice,
         );
 
         // 이미지 업로드

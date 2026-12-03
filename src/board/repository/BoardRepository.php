@@ -29,6 +29,7 @@ class BoardRepository
         mixed $cursor = '',
         int $limit = 5,
         mixed $sort = 'latest',
+        string $type = 'POST',
     ): array {
         if ($communityId > 0) {
             $community = $this->communityRepository->findByIdOrFail($communityId);
@@ -36,11 +37,12 @@ class BoardRepository
         }
 
         // 한 건 더 조회해서 다음 페이지가 있는지 확인
+        $limit = max(1, $limit);
         $queryLimit = $limit + 1;
         $rows = match ($sort) {
-            'popular' => $this->findByLikes($communityId, $search, $cursor, $queryLimit),
-            'comments' => $this->findByComments($communityId, $search, $cursor, $queryLimit),
-            default => $this->findLatest($communityId, $search, $cursor, $queryLimit),
+            'popular' => $this->findByLikes($communityId, $search, $cursor, $queryLimit, $type),
+            'comments' => $this->findByComments($communityId, $search, $cursor, $queryLimit, $type),
+            default => $this->findLatest($communityId, $search, $cursor, $queryLimit, $type),
         };
 
         $nextCursor = null;
@@ -54,8 +56,17 @@ class BoardRepository
             };
         }
 
+        $publicRows = array_filter($rows, static fn(array $row): bool => !$row['is_secret']);
+        $imagesByBoard = $this->boardImageRepository->findByBoardIds(array_column($publicRows, 'id'));
+
+        $boards = [];
+        foreach ($rows as $row) {
+            $id = $row['id'];
+            $boards[] = BoardDto::from($row, $imagesByBoard[$id] ?? []);
+        }
+
         return [
-            'boards' => $this->attachImages($rows),
+            'boards' => $boards,
             'nextCursor' => $nextCursor,
         ];
     }
@@ -113,12 +124,12 @@ class BoardRepository
     /**
      * 게시글 생성 후 생성된 ID 반환
      */
-    public function save(int $userId, string $title, string $content, int $communityId): int
+    public function save(int $userId, string $title, string $content, int $communityId, string $notice): int
     {
         return MySQL::query(
-            "INSERT INTO board (user_id, title, content, community_id)
-            VALUES (?, ?, ?, ?)",
-            [$userId, $title, $content, $communityId]
+            "INSERT INTO board (user_id, title, content, community_id, type)
+            VALUES (?, ?, ?, ?, ?)",
+            [$userId, $title, $content, $communityId, $notice]
         );
     }
 
@@ -152,25 +163,32 @@ class BoardRepository
             return false;
         }
 
-        MySQL::query(
-            "DELETE FROM likes
-            WHERE (target_type = 'board' AND target_id = ?)
-               OR (target_type = 'comment' AND target_id IN (
-                   SELECT id FROM comment WHERE board_id = ?
-               ))",
-            [$boardId, $boardId]
-        );
+        // MySQL::query(
+        //     "DELETE FROM likes
+        //     WHERE (target_type = 'board' AND target_id = ?)
+        //        OR (target_type = 'comment' AND target_id IN (
+        //            SELECT id FROM comment WHERE board_id = ?
+        //        ))",
+        //     [$boardId, $boardId]
+        // );
 
-        MySQL::query("DELETE FROM report WHERE board_id = ?", [$boardId]);
+        // MySQL::query("DELETE FROM report WHERE board_id = ?", [$boardId]);
 
         return MySQL::query(
-            "DELETE FROM board WHERE id = ? AND user_id = ?",
+            "UPDATE board 
+            SET board.is_delete = 1 
+            WHERE id = ? AND user_id = ?",
             [$boardId, $userId]
         ) > 0;
     }
 
-    private function findLatest(int $communityId, string $search, mixed $cursor, int $limit): array
-    {
+    private function findLatest(
+        int $communityId,
+        string $search,
+        mixed $cursor,
+        int $limit,
+        string $type,
+    ): array {
         $cursorParams = ($cursor === '' || $cursor === '0') ? [] : [$cursor];
 
         return $this->fetchPageRows(
@@ -179,12 +197,13 @@ class BoardRepository
             'b.id DESC',
             'b.id < ?',
             $cursorParams,
-            $limit
+            $limit,
+            $type,
         );
 
     }
 
-    private function findByLikes(int $communityId, string $search, mixed $cursor, int $limit): array
+    private function findByLikes(int $communityId, string $search, mixed $cursor, int $limit, string $type): array
     {
         return $this->fetchPageRows(
             $communityId,
@@ -193,10 +212,11 @@ class BoardRepository
             '(b.like_count, b.id) < (?, ?)',
             $this->countCursorParams($cursor),
             $limit,
+            $type,
         );
     }
 
-    private function findByComments(int $communityId, string $search, mixed $cursor, int $limit): array
+    private function findByComments(int $communityId, string $search, mixed $cursor, int $limit, string $type): array
     {
         return $this->fetchPageRows(
             $communityId,
@@ -205,6 +225,7 @@ class BoardRepository
             '(b.comment_count, b.id) < (?, ?)',
             $this->countCursorParams($cursor),
             $limit,
+            $type,
         );
     }
 
@@ -221,6 +242,7 @@ class BoardRepository
         return [$count, $id];
     }
 
+
     private function fetchPageRows(
         int $communityId,
         string $search,
@@ -228,12 +250,15 @@ class BoardRepository
         string $cursorCondition,
         array $cursorParams,
         int $limit,
+        string $type,
     ): array {
-        $conditions = ['c.is_secret = 0'];
-        $params = [];
+        $conditions = ['b.is_delete = 0', 'b.type = ?'];
+        $params = [$type];
         if ($communityId > 0) {
-            $conditions = ['c.id = ?'];
+            $conditions[] = 'c.id = ?';
             $params[] = $communityId;
+        } else {
+            $conditions[] = 'c.is_secret = 0';
         }
 
         $search = trim($search);
@@ -259,6 +284,8 @@ class BoardRepository
                 b.content,
                 b.like_count,
                 b.comment_count,
+                b.type,
+                b.is_delete,
                 c.title AS community_type,
                 c.color_code,
                 c.is_secret,
@@ -274,17 +301,4 @@ class BoardRepository
         );
     }
 
-    private function attachImages(array $rows): array
-    {
-        $publicRows = array_filter($rows, static fn(array $row): bool => !$row['is_secret']);
-        $imagesByBoard = $this->boardImageRepository->findByBoardIds(array_column($publicRows, 'id'));
-
-        $boards = [];
-        foreach ($rows as $row) {
-            $id = $row['id'];
-            $boards[] = BoardDto::from($row, $imagesByBoard[$id] ?? []);
-        }
-
-        return $boards;
-    }
 }

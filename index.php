@@ -134,6 +134,17 @@ if ($uri === $baseUrl . '/boards') {
     exit;
 }
 
+if ($uri === $baseUrl . '/boards/notices') {
+    $currentUser = $session->getUserBySession($token);
+    if ($method === 'GET') {
+        $controller = new BoardController();
+        $controller->getNotices($currentUser);
+    } else {
+        not_found();
+    }
+    exit;
+}
+
 if ($uri === $baseUrl . '/community/password') {
     $currentUser = $session->getUserBySession($token);
 
