@@ -79,12 +79,16 @@
         </div>
         <form
           id="searchForm"
-          class="flex min-w-0 items-center rounded-full bg-[#252d30] focus-within:ring-1 focus-within:ring-[#60737c] max-sm:col-span-3 max-sm:row-start-2"
+          action="index.html"
+          method="get"
+          class="flex min-w-0 items-center rounded-full bg-[#252d30] max-sm:col-span-3 max-sm:row-start-2"
         >
+          <input type="hidden" name="communityId" />
+          <input type="hidden" name="sort" />
           <input
             id="search"
             name="search"
-            class="h-11 min-w-0 flex-1 rounded-full bg-transparent px-5 text-base text-white outline-none sm:px-4"
+            class="h-11 min-w-0 flex-1 rounded-full bg-transparent px-5 text-base text-white outline-none focus:ring-1 focus:ring-[#60737c] sm:px-4"
             type="search"
             placeholder="게시글 검색"
             aria-label="게시글 검색"
@@ -94,18 +98,10 @@
             class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-bold text-[#b5c2c8] sm:px-4"
             aria-label="검색"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-              class="size-4 sm:hidden"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-4-4" />
-            </svg>
+            <img
+              src="./css/icon/search.svg"
+              class="size-4 shrink-0 brightness-0 invert"
+            />
             <span class="hidden sm:inline">검색</span>
           </button>
         </form>
@@ -187,16 +183,8 @@
             type="search"
             placeholder="게시판 검색..."
             aria-label="게시판 검색"
-            class="h-11 w-full rounded-xl bg-[#1a2023] pl-3 pr-12 text-base text-white lg:text-sm placeholder-[#7f9199] outline-none transition focus:ring-[#60737c]"
+            class="h-11 w-full rounded-xl bg-[#1a2023] px-3 text-base text-white lg:text-sm placeholder-[#7f9199] outline-none transition focus:ring-[#60737c]"
           />
-          <button
-            id="clearBoardSearchBtn"
-            type="button"
-            aria-label="게시판 검색어 지우기"
-            class="absolute inset-y-0 right-1 hidden w-11 cursor-pointer text-sm font-bold text-[#8ea0a9] hover:text-white"
-          >
-            ✕
-          </button>
         </div>
 
         <!-- 게시판 스크롤 목록 -->
@@ -343,7 +331,7 @@
       </main>
 
       <div
-        class="hidden xl:sticky xl:top-20 xl:block xl:h-fit xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto"
+        class="hidden xl:sticky xl:top-20 xl:block xl:h-fit xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:overscroll-none xl:scrollbar-none"
       >
         <div class="flex items-center justify-between gap-2">
           <h2 class="whitespace-nowrap font-black">히스토리</h2>
@@ -581,7 +569,7 @@
                 return entry.isIntersecting;
               })
             ) {
-              loadBoards(active, undefined, undefined, true);
+              loadBoards(active, undefined, true);
             }
           },
           { rootMargin: "0px 0px 240px 0px" },
@@ -735,7 +723,11 @@
         function syncBoardUrl() {
           var url = new URL(location.href);
           url.searchParams.set("communityId", active);
-          url.searchParams.set("sort", sort);
+          if (sort === "latest") {
+            url.searchParams.delete("sort");
+          } else {
+            url.searchParams.set("sort", sort);
+          }
           if (appliedSearch) {
             url.searchParams.set("search", appliedSearch);
           } else {
@@ -1027,15 +1019,9 @@
           }
 
           $btn.on("click", function () {
-            var selectedId = Number(c.id);
-
-            loadBoards(selectedId, undefined, function () {
-              active = selectedId;
-              syncCommunityHeader();
-              renderCommunitiesSidebar();
-              syncBoardUrl();
-              setSidebarOpen(false);
-            });
+            var params = new URLSearchParams({ communityId: c.id });
+            setSidebarOpen(false);
+            window.location.assign("index.html?" + params.toString());
           });
 
           return $node;
@@ -1130,7 +1116,7 @@
             });
         }
 
-        function loadBoards(communityId, overridePassword, onSuccess, append) {
+        function loadBoards(communityId, overridePassword, append) {
           if (append && (boardsRequest || nextCursor === null)) return;
           postsObserver.unobserve(postsEnd);
           var $retry = $("#retryPosts").prop("hidden", true).off("click");
@@ -1155,7 +1141,7 @@
 
           var params = new URLSearchParams();
           params.set("communityId", communityId);
-          params.set("sort", sort);
+          if (sort !== "latest") params.set("sort", sort);
           if (appliedSearch) params.set("search", appliedSearch);
           if (append) params.set("cursor", nextCursor);
 
@@ -1178,12 +1164,8 @@
 
               if (!append) {
                 if (Array.isArray(body.community)) communities = body.community;
-                if (typeof onSuccess === "function") {
-                  onSuccess();
-                } else {
-                  renderCommunitiesSidebar();
-                  syncCommunityHeader();
-                }
+                renderCommunitiesSidebar();
+                syncCommunityHeader();
               }
               renderPosts(
                 Array.isArray(body.boards) ? body.boards : [],
@@ -1220,12 +1202,12 @@
                   return;
                 }
 
-                loadBoards(communityId, inputPassword, onSuccess, append);
+                loadBoards(communityId, inputPassword, append);
                 return;
               }
 
               $retry.prop("hidden", false).one("click", function () {
-                loadBoards(communityId, overridePassword, onSuccess, append);
+                loadBoards(communityId, overridePassword, append);
               });
             });
         }
@@ -1458,11 +1440,10 @@
           }
         }
 
-        $("#searchForm").on("submit", function (e) {
-          e.preventDefault();
-          appliedSearch = String($("#search").val() || "").trim();
-          syncBoardUrl();
-          loadBoards(active);
+        $("#searchForm").on("submit", function () {
+          this.elements.communityId.value = active;
+          this.elements.sort.value = sort;
+          this.elements.search.value = this.elements.search.value.trim();
         });
 
         // 커뮤니티 검색 이벤트
@@ -1478,6 +1459,13 @@
         });
 
         $("#search").val(appliedSearch);
+        window.addEventListener("pageshow", function (event) {
+          if (!event.persisted) return;
+
+          window.setTimeout(function () {
+            $("#search").val(appliedSearch);
+          }, 0);
+        });
 
         $("#sidebar [data-board-section-toggle]").on("click", function () {
           var $button = $(this);
