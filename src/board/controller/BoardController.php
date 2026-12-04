@@ -106,13 +106,23 @@ class BoardController
 
     public function getNotices(?UserInfoDto $userInfoDto): void
     {
+        $communityId = (int) ($_GET['communityId'] ?? 0);
+        if (($_GET['countOnly'] ?? '') === '1') {
+            $totalCount = $this->boardRepository->countNotices(
+                $communityId,
+                $this->getCommunityPasswordHeader(),
+                $userInfoDto,
+            );
+            JsonResponse::send(200, "공지글 개수 조회 완료", ["totalCount" => $totalCount]);
+        }
+
         $cursor = $_GET['cursor'] ?? '';
         if (!is_string($cursor)) {
             throw new InvalidArgumentException('올바른 공지글 커서를 입력해주세요.', 400);
         }
 
         $page = $this->boardRepository->findPage(
-            communityId: (int) ($_GET['communityId'] ?? 1),
+            communityId: $communityId,
             communityPassword: $this->getCommunityPasswordHeader(),
             userInfoDto: $userInfoDto,
             cursor: $cursor,

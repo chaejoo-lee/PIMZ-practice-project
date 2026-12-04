@@ -433,10 +433,16 @@
         function syncNoticeOption() {
           var canWriteNotice = !editing && currentUser?.role === "admin";
           $("#noticeOption").toggleClass("hidden", !canWriteNotice);
-          $("#isNotice").prop(
-            "checked",
-            canWriteNotice && (noticeRequested || Number($("#category").val()) === 1),
-          );
+          $("#isNotice")
+            .prop(
+              "checked",
+              canWriteNotice &&
+                (noticeRequested || Number($("#category").val()) === 1),
+            )
+            .prop(
+              "disabled",
+              canWriteNotice && Number($("#category").val()) === 1,
+            );
         }
 
         function loadEditor() {
@@ -553,7 +559,10 @@
             });
           } else {
             body.append("community_id", communityId);
-            if (currentUser?.role === "admin" && $("#isNotice").prop("checked")) {
+            if (
+              currentUser?.role === "admin" &&
+              $("#isNotice").prop("checked")
+            ) {
               body.append("is_notice", "1");
             }
             orderedMediaItems.forEach(function (item) {

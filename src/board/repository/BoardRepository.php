@@ -16,6 +16,26 @@ class BoardRepository
     ) {
     }
 
+    public function countNotices(int $communityId, ?string $communityPassword, ?UserInfoDto $userInfoDto): int
+    {
+        $condition = 'c.is_secret = 0';
+        $params = ['NOTI'];
+        if ($communityId > 0) {
+            $this->communityRepository->verifyPassword($communityId, $communityPassword, $userInfoDto);
+            $condition = 'c.id = ?';
+            $params[] = $communityId;
+        }
+
+        $rows = MySQL::query(
+            "SELECT COUNT(*) AS total
+             FROM board b
+             INNER JOIN community c ON c.id = b.community_id
+             WHERE b.is_delete = 0 AND b.type = ? AND {$condition}",
+            $params,
+        );
+        return (int) $rows[0]['total'];
+    }
+
     /**
      * 게시글 한 페이지와 다음 커서를 반환한다.
      *
