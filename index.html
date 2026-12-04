@@ -7,7 +7,7 @@
     <title>EZ LINK</title>
     <script src="./js/jquery-3.5.1.js"></script>
     <script src="./js/config.js"></script>
-    <link href="./css/output.css" rel="stylesheet" />
+    <link href="./src/output.css" rel="stylesheet" />
     <style>
       @media (width >= 40rem) {
         #sortOptions .sort[aria-pressed="true"] {
@@ -68,7 +68,7 @@
       class="sticky top-0 z-50 h-28 border-t-4 border-[#303335] bg-[#0d1011]/95 backdrop-blur sm:h-16 sm:border-b sm:border-b-[#2a3033]"
     >
       <div
-        class="grid h-full max-w-360 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-5 max-sm:grid-rows-[minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:pb-2 sm:gap-x-4 lg:px-6 2xl:max-w-384 2xl:px-8"
+        class="mx-auto grid h-full max-w-360 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-5 max-sm:grid-rows-[minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:pb-2 sm:gap-x-4 lg:px-6 2xl:max-w-384 2xl:px-8"
       >
         <div class="flex items-center gap-0.5 sm:gap-2">
           <button
@@ -134,7 +134,7 @@
             <button
               id="headerMenuButton"
               type="button"
-              class="grid h-full w-11 cursor-pointer place-items-center sm:hidden"
+              class="grid h-full w-11 cursor-pointer place-items-center md:hidden"
               aria-label="더보기"
               aria-controls="headerActionMenu"
               aria-expanded="false"
@@ -147,12 +147,12 @@
             </button>
             <div
               id="headerActionMenu"
-              class="absolute top-full right-0 z-10 grid hidden w-40 gap-1 rounded-xl border border-[#2a3033] bg-[#161c1e] p-1.5 shadow-lg sm:static sm:mt-0 sm:flex sm:w-auto sm:items-center sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
+              class="absolute top-full right-0 z-10 grid hidden w-40 gap-1 rounded-xl border border-[#2a3033] bg-[#161c1e] p-1.5 shadow-lg md:static md:mt-0 md:flex md:w-auto md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
             >
               <a
                 id="writeLink"
                 href="write.html"
-                class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm font-black text-white hover:bg-[#242a2c] sm:rounded-full sm:bg-white sm:px-4 sm:text-[#101314] sm:hover:bg-slate-200"
+                class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm font-black text-white hover:bg-[#242a2c] md:rounded-full md:bg-white md:px-4 md:text-[#101314] md:hover:bg-slate-200"
                 >글쓰기</a
               >
             </div>
@@ -358,12 +358,24 @@
           aria-haspopup="dialog"
           class="relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-[#242a2c]"
         >
-          <img src="./css/icon/bell.svg" alt="" class="size-5 brightness-0 invert" />
+          <img
+            src="./css/icon/bell.svg"
+            alt=""
+            class="size-5 brightness-0 invert"
+          />
           <span
             data-alert-badge
             aria-hidden="true"
             hidden
-            style="position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #f43f5e"
+            style="
+              position: absolute;
+              top: 7px;
+              right: 7px;
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background: #f43f5e;
+            "
           ></span>
         </button>
       </template>
@@ -374,16 +386,35 @@
           aria-labelledby="personalAlertTitle"
           class="fixed inset-0 m-auto max-h-none w-[calc(100%-2rem)] max-w-xl overflow-visible rounded-xl border border-[#252c2f] bg-[#13181a] text-white backdrop:bg-black/70"
         >
-          <div class="flex items-center justify-between gap-4 border-b border-[#252c2f] px-5 py-4">
+          <div
+            class="flex items-center justify-between gap-4 border-b border-[#252c2f] px-5 py-4"
+          >
             <h2 id="personalAlertTitle" class="text-lg font-black">내 알림</h2>
             <form method="dialog">
-              <button type="submit" autofocus class="min-h-11 cursor-pointer px-3 text-sm font-bold text-[#cbd5d9]">닫기</button>
+              <button
+                type="submit"
+                autofocus
+                class="min-h-11 cursor-pointer px-3 text-sm font-bold text-[#cbd5d9]"
+              >
+                닫기
+              </button>
             </form>
           </div>
-          <div data-alert-scroll class="overflow-y-auto overscroll-contain px-5 py-4 text-sm wrap-anywhere" style="max-height: min(55dvh, 26rem)">
+          <div
+            data-alert-scroll
+            class="overflow-y-auto overscroll-contain px-5 py-4 text-sm wrap-anywhere"
+            style="max-height: min(55dvh, 26rem)"
+          >
             <ul data-alert-list class="grid gap-2"></ul>
             <p data-alert-status role="status"></p>
-            <button type="button" data-alert-retry hidden class="min-h-11 cursor-pointer font-bold text-[#cbd5d9]">다시 시도</button>
+            <button
+              type="button"
+              data-alert-retry
+              hidden
+              class="min-h-11 cursor-pointer font-bold text-[#cbd5d9]"
+            >
+              다시 시도
+            </button>
             <div data-alert-end style="height: 1px" aria-hidden="true"></div>
           </div>
         </dialog>
@@ -391,7 +422,10 @@
 
       <template id="personalAlertItemTemplate">
         <li class="rounded-lg border border-[#252c2f]">
-          <div data-alert-content class="block w-full rounded-lg px-4 py-3 text-left">
+          <div
+            data-alert-content
+            class="block w-full rounded-lg px-4 py-3 text-left"
+          >
             <span data-alert-message class="block"></span>
             <span data-alert-preview hidden class="mt-1 block truncate"></span>
             <time class="mt-2 block text-xs text-slate-400"></time>
@@ -463,23 +497,18 @@
 
     <!-- 회원정보 -->
     <template id="headerLoggedInTemplate">
-      <span
-        data-dynamic-auth="email"
-        class="hidden max-w-32 shrink-0 truncate text-sm text-slate-400 xl:block"
-      ></span>
       <a
-        data-dynamic-auth="admin"
-        href="admin.html"
-        class="hidden min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 hover:bg-[#242a2c] sm:gap-1 sm:px-2"
+        data-dynamic-auth="account"
+        href="account.html"
+        class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 text-slate-400 hover:bg-[#242a2c] hover:text-white sm:gap-1 sm:px-2"
       >
         <img
+          data-admin-crown
           src="css/icon/crown.svg"
           alt=""
-          class="block size-4 shrink-0 brightness-0 invert"
+          class="hidden size-4 shrink-0 brightness-0 invert"
         />
-        <span class="whitespace-nowrap text-sm font-bold text-orange-500">
-          관리자
-        </span>
+        <span data-account-email class="max-w-32 truncate text-sm"></span>
       </a>
       <button
         data-dynamic-auth="logout"
@@ -640,11 +669,13 @@
           var timestamp = Date.parse(value);
           if (!Number.isFinite(timestamp)) return;
 
-          $(element).attr({
-            datetime: new Date(timestamp).toISOString(),
-            title: createdAt,
-            "data-relative-time": "",
-          }).text(formatAge(timestamp, Date.now()));
+          $(element)
+            .attr({
+              datetime: new Date(timestamp).toISOString(),
+              title: createdAt,
+              "data-relative-time": "",
+            })
+            .text(formatAge(timestamp, Date.now()));
         };
 
         window.setInterval(function () {
@@ -668,9 +699,12 @@
           alertStream = null;
         };
 
-        $(window).on("pagehide", pauseAlertStream).on("pageshow", function (event) {
-          if (event.originalEvent?.persisted && alertStream) connectAlertStream(alertStream);
-        });
+        $(window)
+          .on("pagehide", pauseAlertStream)
+          .on("pageshow", function (event) {
+            if (event.originalEvent?.persisted && alertStream)
+              connectAlertStream(alertStream);
+          });
 
         function connectAlertStream(stream) {
           var controller = new AbortController();
@@ -700,14 +734,26 @@
                 signal: controller.signal,
               });
               var contentType = response.headers.get("Content-Type") || "";
-              if (response.ok && contentType.startsWith("text/event-stream") && response.body) {
+              if (
+                response.ok &&
+                contentType.startsWith("text/event-stream") &&
+                response.body
+              ) {
                 // Read the current state after subscribing so an alert created while connecting is covered.
-                fetch(stream.baseUrl + "/event/state", { headers: headers, signal: controller.signal })
+                fetch(stream.baseUrl + "/event/state", {
+                  headers: headers,
+                  signal: controller.signal,
+                })
                   .then(async function (state) {
                     if (!state.ok) return;
                     var { body } = await state.json();
                     var id = body?.data?.latestAlertId;
-                    if (!controller.signal.aborted && Number.isSafeInteger(id) && id > 0) stream.showBadge(id);
+                    if (
+                      !controller.signal.aborted &&
+                      Number.isSafeInteger(id) &&
+                      id > 0
+                    )
+                      stream.showBadge(id);
                   })
                   .catch(function () {});
 
@@ -718,7 +764,8 @@
             } catch {
               // Transient failures are retried while this connection is active.
             }
-            if (!controller.signal.aborted) stream.retry = setTimeout(listen, 3000);
+            if (!controller.signal.aborted)
+              stream.retry = setTimeout(listen, 3000);
           }
 
           listen();
@@ -742,9 +789,16 @@
                 var line = buffer.slice(0, lineEnd).replace(/\r$/, "");
                 buffer = buffer.slice(lineEnd + 1);
                 if (line === "") {
-                  if (data.length && (eventName === "alert.unread" || eventName === "alert.created")) {
+                  if (
+                    data.length &&
+                    (eventName === "alert.unread" ||
+                      eventName === "alert.created")
+                  ) {
                     var alert = JSON.parse(data.join("\n"));
-                    var id = eventName === "alert.unread" ? alert.latestAlertId : alert.id;
+                    var id =
+                      eventName === "alert.unread"
+                        ? alert.latestAlertId
+                        : alert.id;
                     if (Number.isSafeInteger(id) && id > 0) showBadge(id);
                   }
                   eventName = "";
@@ -763,11 +817,18 @@
 
         function cloneAlertTemplate(selector) {
           var templates = $("#sharedAlertTemplates")[0].content;
-          return $(document.importNode(templates.querySelector(selector).content.firstElementChild, true));
+          return $(
+            document.importNode(
+              templates.querySelector(selector).content.firstElementChild,
+              true,
+            ),
+          );
         }
 
         function createPanel() {
-          var $dialog = cloneAlertTemplate("#personalAlertDialogTemplate").appendTo("body");
+          var $dialog = cloneAlertTemplate(
+            "#personalAlertDialogTemplate",
+          ).appendTo("body");
           var dialog = $dialog[0];
           var $scroll = $dialog.find("[data-alert-scroll]");
           var $list = $dialog.find("[data-alert-list]");
@@ -775,9 +836,13 @@
           var $retry = $dialog.find("[data-alert-retry]");
           var end = $dialog.find("[data-alert-end]")[0];
           var active;
-          var observer = new IntersectionObserver(function (entries) {
-            if (active && entries.some((entry) => entry.isIntersecting)) loadPage(active);
-          }, { root: $scroll[0] });
+          var observer = new IntersectionObserver(
+            function (entries) {
+              if (active && entries.some((entry) => entry.isIntersecting))
+                loadPage(active);
+            },
+            { root: $scroll[0] },
+          );
 
           function request(state, path, method = "GET") {
             return $.ajax({
@@ -792,7 +857,8 @@
             var $item = cloneAlertTemplate("#personalAlertItemTemplate");
             var $readContent = $item.find("[data-alert-content]");
             var $content = $readContent;
-            var canOpenBoard = Number.isInteger(alert.boardId) && alert.boardId > 0;
+            var canOpenBoard =
+              Number.isInteger(alert.boardId) && alert.boardId > 0;
             if (canOpenBoard || !alert.isRead) {
               $content = $(canOpenBoard ? "<a>" : "<button>")
                 .attr("class", $readContent.attr("class"))
@@ -800,12 +866,21 @@
               $readContent.replaceWith($content);
             }
 
-            var $message = $content.find("[data-alert-message]").text(alert.message);
-            var $preview = $content.find("[data-alert-preview]").text(alert.preview || "").prop("hidden", !alert.preview);
+            var $message = $content
+              .find("[data-alert-message]")
+              .text(alert.message);
+            var $preview = $content
+              .find("[data-alert-preview]")
+              .text(alert.preview || "")
+              .prop("hidden", !alert.preview);
 
             function setTextBrightness(bright) {
-              $message.toggleClass("font-bold text-white", bright).toggleClass("text-slate-400", !bright);
-              $preview.toggleClass("text-[#e2e8f0]", bright).toggleClass("text-slate-500", !bright);
+              $message
+                .toggleClass("font-bold text-white", bright)
+                .toggleClass("text-slate-400", !bright);
+              $preview
+                .toggleClass("text-[#e2e8f0]", bright)
+                .toggleClass("text-slate-500", !bright);
             }
 
             setTextBrightness(!alert.isRead || state.newAlertIds.has(alert.id));
@@ -814,16 +889,27 @@
 
             if (canOpenBoard) {
               var params = new URLSearchParams({ id: alert.boardId });
-              if (alert.communityId) params.set("communityId", alert.communityId);
-              $content.attr("href", "board.html?" + params.toString()).addClass("hover:bg-[#171c1e]");
+              if (alert.communityId)
+                params.set("communityId", alert.communityId);
+              $content
+                .attr("href", "board.html?" + params.toString())
+                .addClass("hover:bg-[#171c1e]");
             } else if (!alert.isRead) {
-              $content.attr("type", "button").addClass("cursor-pointer hover:bg-[#171c1e]");
+              $content
+                .attr("type", "button")
+                .addClass("cursor-pointer hover:bg-[#171c1e]");
             }
 
             if (!alert.isRead) {
               var readPath = "/event/read?id=" + alert.id;
               $content.on("click", async function (event) {
-                if (canOpenBoard && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+                if (
+                  canOpenBoard &&
+                  (event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey ||
+                    event.altKey)
+                ) {
                   request(state, readPath, "PATCH");
                   return;
                 }
@@ -831,7 +917,8 @@
                 event.preventDefault();
                 if ($content.attr("aria-disabled")) return;
                 $content.attr("aria-disabled", "true");
-                var readError = "알림을 읽음 처리하지 못했습니다. 다시 눌러 주세요.";
+                var readError =
+                  "알림을 읽음 처리하지 못했습니다. 다시 눌러 주세요.";
                 if ($status.text() === readError) $status.empty();
 
                 try {
@@ -839,16 +926,23 @@
                   if (!canOpenBoard && active === state && dialog.open) {
                     setTextBrightness(false);
                     var hadFocus = $content.is(":focus");
-                    $content.replaceWith($readContent.append($content.contents()));
-                    if (hadFocus) $readContent.attr("tabindex", -1)[0].focus({ preventScroll: true });
+                    $content.replaceWith(
+                      $readContent.append($content.contents()),
+                    );
+                    if (hadFocus)
+                      $readContent
+                        .attr("tabindex", -1)[0]
+                        .focus({ preventScroll: true });
                   }
                 } catch {
-                  if (!canOpenBoard && active === state && dialog.open) $status.text(readError);
+                  if (!canOpenBoard && active === state && dialog.open)
+                    $status.text(readError);
                 } finally {
                   $content.removeAttr("aria-disabled");
                 }
 
-                if (canOpenBoard && active === state && dialog.open) window.location.assign($content.attr("href"));
+                if (canOpenBoard && active === state && dialog.open)
+                  window.location.assign($content.attr("href"));
               });
             }
             return $item;
@@ -863,7 +957,11 @@
 
             try {
               if (!state.markedAllRead) {
-                var readResponse = await request(state, "/event/read/all", "PATCH");
+                var readResponse = await request(
+                  state,
+                  "/event/read/all",
+                  "PATCH",
+                );
                 state.markedAllRead = true;
                 state.newAlertIds = new Set(readResponse.body.unreadIds);
                 state.acknowledgeAlerts(readResponse.body.throughId);
@@ -872,18 +970,29 @@
 
               var params = new URLSearchParams({ limit: "5" });
               if (state.cursor !== null) params.set("cursor", state.cursor);
-              state.pageRequest = request(state, "/event/alerts?" + params.toString());
+              state.pageRequest = request(
+                state,
+                "/event/alerts?" + params.toString(),
+              );
               var page = (await state.pageRequest).body;
               if (active !== state || !dialog.open) return;
 
-              $.each(page.alerts, function (_, alert) { $list.append(renderAlert(alert, state)); });
+              $.each(page.alerts, function (_, alert) {
+                $list.append(renderAlert(alert, state));
+              });
               state.cursor = page.nextCursor;
               state.hasMore = state.cursor !== null;
-              $status.text($list.children().length ? "" : "받은 알림이 없습니다.");
+              $status.text(
+                $list.children().length ? "" : "받은 알림이 없습니다.",
+              );
               if (state.hasMore) observer.observe(end);
             } catch {
               if (active !== state || !dialog.open) return;
-              $status.text(state.markedAllRead ? "알림을 불러오지 못했습니다." : "알림을 읽음 처리하지 못했습니다.");
+              $status.text(
+                state.markedAllRead
+                  ? "알림을 불러오지 못했습니다."
+                  : "알림을 읽음 처리하지 못했습니다.",
+              );
               $retry.prop("hidden", false);
             } finally {
               state.pageRequest = null;
@@ -894,14 +1003,16 @@
           $retry.on("click", function () {
             if (active) loadPage(active);
           });
-          $dialog.on("click", function (event) {
-            if (event.target === dialog) dialog.close();
-          }).on("close", function () {
-            if (dialog.open) return;
-            observer.disconnect();
-            active?.pageRequest?.abort();
-            active = null;
-          });
+          $dialog
+            .on("click", function (event) {
+              if (event.target === dialog) dialog.close();
+            })
+            .on("close", function () {
+              if (dialog.open) return;
+              observer.disconnect();
+              active?.pageRequest?.abort();
+              active = null;
+            });
 
           return {
             open: function (baseUrl, getAuthHeaders, acknowledgeAlerts) {
@@ -935,7 +1046,10 @@
 
           function setBadge(visible) {
             $badge.prop("hidden", !visible);
-            $button.attr("aria-label", visible ? "내 알림, 새 알림 있음" : "내 알림");
+            $button.attr(
+              "aria-label",
+              visible ? "내 알림, 새 알림 있음" : "내 알림",
+            );
           }
 
           function acknowledgeAlerts(id) {
@@ -1171,7 +1285,7 @@
           return sessionId ? { Authorization: sessionId } : {};
         }
 
-        function syncBoardUrl() {
+        function syncBoardUrl(push) {
           var url = new URL(location.href);
           url.searchParams.set("communityId", active);
           if (sort === "latest") {
@@ -1188,7 +1302,11 @@
           url.searchParams.delete("cursor");
 
           if (url.href !== location.href) {
-            history.replaceState(history.state, "", url);
+            if (push) {
+              history.pushState(history.state, "", url);
+            } else {
+              history.replaceState(history.state, "", url);
+            }
           }
         }
 
@@ -1338,6 +1456,27 @@
           }
         }
 
+        function syncBoardSelection() {
+          $("#boards [data-board-id]").each(function () {
+            var selected = Number(this.dataset.boardId) === active;
+            $(this)
+              .toggleClass("bg-[#22282a] text-white", selected)
+              .toggleClass("text-[#cbd5d9]", !selected)
+              .attr("aria-current", selected ? "true" : null);
+          });
+
+          syncCommunityHeader();
+          if (communityNotices.communityId === active) return;
+
+          noticeObserver.unobserve(communityNoticesEnd);
+          if (communityNotices.request) communityNotices.request.abort();
+          communityNotices = createNoticeList("#communityNotices", active);
+          communityNotices.$items.empty();
+          communityNotices.$status.empty();
+          hasCommunityNotices = active > 0 && active !== siteNoticeCommunityId;
+          $("#communityNotices").prop("hidden", !hasCommunityNotices);
+        }
+
         function resolveImageUrl(path) {
           if (!path) return "";
           if (/^(https?:\/\/|data:|blob:)/i.test(path)) {
@@ -1406,15 +1545,16 @@
 
               if (headerLoggedInTpl && headerLoggedInTpl.content) {
                 var $headerFrag = $(headerLoggedInTpl.content.cloneNode(true));
+                var email = currentUser.email || "계정";
                 $headerFrag
-                  .find('[data-dynamic-auth="email"]')
-                  .text(currentUser.email || "");
-
+                  .find('[data-dynamic-auth="account"]')
+                  .attr("title", email);
+                $headerFrag.find("[data-account-email]").text(email);
                 if (currentUser.role === "admin") {
                   $headerFrag
-                    .find('[data-dynamic-auth="admin"]')
+                    .find("[data-admin-crown]")
                     .removeClass("hidden")
-                    .addClass("flex");
+                    .addClass("block");
                 }
 
                 $headerFrag
@@ -1463,7 +1603,7 @@
         function createBoardButtonElement(c, templateEl) {
           var isActive = Number(c.id) === Number(active);
           var $node = $(templateEl.content.cloneNode(true));
-          var $btn = $node.find("[data-board-btn]");
+          var $btn = $node.find("[data-board-btn]").attr("data-board-id", c.id);
 
           if (c.is_secret) {
             $node.find("[data-secret]").removeClass("hidden");
@@ -1472,15 +1612,29 @@
           $node.find("[data-title]").text(c.title || "");
 
           if (isActive) {
-            $btn.addClass("bg-[#22282a] text-white");
+            $btn
+              .addClass("bg-[#22282a] text-white")
+              .attr("aria-current", "true");
           } else {
             $btn.addClass("text-[#cbd5d9]");
           }
 
           $btn.on("click", function () {
-            var params = new URLSearchParams({ communityId: c.id });
             setSidebarOpen(false);
-            window.location.assign("index.html?" + params.toString());
+            var communityId = Number(c.id);
+            if (communityId === active) {
+              loadBoards(active);
+              return;
+            }
+
+            active = communityId;
+            sort = "latest";
+            appliedSearch = "";
+            $("#search").val(appliedSearch);
+            syncSortButtons();
+            syncBoardSelection();
+            syncBoardUrl(true);
+            loadBoards(active);
           });
 
           return $node;
@@ -1579,13 +1733,11 @@
           if (append && (boardsRequest || nextCursor === null)) return;
           postsObserver.unobserve(postsEnd);
           $("#postsStatus").text("");
-
           if (!append) {
             if (boardsRequest) boardsRequest.abort();
             nextCursor = null;
-            postIds.clear();
-            $("#posts").empty();
           }
+          $("#posts").attr("aria-busy", "true");
 
           var storageKey = "community.password." + communityId;
           var password =
@@ -1619,10 +1771,12 @@
               }
               var body = (res && res.body) || {};
 
-              console.log(body);
-
-              if (!append) {
-                if (Array.isArray(body.community)) communities = body.community;
+              if (
+                !append &&
+                Array.isArray(body.community) &&
+                JSON.stringify(body.community) !== JSON.stringify(communities)
+              ) {
+                communities = body.community;
                 renderCommunitiesSidebar();
                 syncCommunityHeader();
               }
@@ -1635,6 +1789,7 @@
             })
             .always(function () {
               boardsRequest = null;
+              $("#posts").removeAttr("aria-busy");
               if (loaded && nextCursor !== null)
                 postsObserver.observe(postsEnd);
             })
@@ -1665,6 +1820,7 @@
                 return;
               }
 
+              if (!append) $("#posts").empty();
               $("#postsStatus").text("게시글을 불러오지 못했습니다.");
             });
         }
@@ -1802,12 +1958,14 @@
         function renderPosts(list, append) {
           try {
             var $posts = $("#posts");
+            if (!append) postIds.clear();
             if (!list.length && !append) {
               $posts.text("등록된 게시글이 없습니다.");
               return;
             }
 
             var templateEl = $("#postTemplate")[0];
+            var fragment = document.createDocumentFragment();
             list.forEach(function (p) {
               if (postIds.has(p.id)) return;
               postIds.add(p.id);
@@ -1886,8 +2044,13 @@
                 .find("[data-author]")
                 .text(p.email || (p.userId ? "회원 #" + p.userId : ""));
 
-              $posts.append($node);
+              fragment.appendChild($node[0]);
             });
+            if (append) {
+              $posts.append(fragment);
+            } else {
+              $posts[0].replaceChildren(fragment);
+            }
           } catch (err) {
             logException("renderPosts", err, {
               active: active,
@@ -1896,6 +2059,24 @@
             });
           }
         }
+
+        window.addEventListener("popstate", function () {
+          var params = new URLSearchParams(location.search);
+          var communityId = Number(params.get("communityId"));
+          active =
+            Number.isInteger(communityId) && communityId > 0 ? communityId : 0;
+          var requestedSort = params.get("sort");
+          sort = ["latest", "popular", "comments"].includes(requestedSort)
+            ? requestedSort
+            : "latest";
+          appliedSearch = String(
+            params.get("search") || params.get("q") || "",
+          ).trim();
+          $("#search").val(appliedSearch);
+          syncSortButtons();
+          syncBoardSelection();
+          loadBoards(active);
+        });
 
         $("#searchForm").on("submit", function () {
           this.elements.communityId.value = active;
@@ -1965,9 +2146,14 @@
         });
 
         window
-          .matchMedia("(min-width: 40rem)")
+          .matchMedia("(min-width: 48rem)")
           .addEventListener("change", function () {
             setHeaderMenuOpen(false);
+          });
+
+        window
+          .matchMedia("(min-width: 40rem)")
+          .addEventListener("change", function () {
             setSortMenuOpen(false);
           });
 

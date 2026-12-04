@@ -9,6 +9,7 @@
     />
     <title>EZ LINK</title>
     <link href="./css/output.css" rel="stylesheet" />
+    <link href="./src/index.css" rel="stylesheet" />
     <script src="./js/jquery-3.5.1.js"></script>
     <script src="./js/config.js"></script>
   </head>
@@ -40,6 +41,12 @@
           href="write.html"
           class="ml-auto shrink-0 rounded-full bg-white px-4 py-2 text-sm font-black text-[#101314] hover:bg-slate-200"
           >글쓰기</a
+        >
+        <a
+          id="writeNoticeLink"
+          href="write.html?notice=1"
+          class="hidden shrink-0 rounded-full border border-[#2a3033] px-4 py-2 text-sm font-bold text-[#aebbc0] hover:bg-[#1e2528] hover:text-white"
+          >공지 작성</a
         >
         <a
           href="signin.html"
@@ -321,23 +328,18 @@
     </template>
 
     <template id="headerLoggedInTemplate">
-      <span
-        data-dynamic-auth="email"
-        class="max-w-40 shrink-0 truncate text-sm text-slate-400"
-      ></span>
       <a
-        data-dynamic-auth="admin"
-        href="admin.html"
-        class="hidden shrink-0 items-center gap-1 whitespace-nowrap"
+        data-dynamic-auth="account"
+        href="account.html"
+        class="flex min-w-0 items-center gap-1 text-slate-400 hover:text-white"
       >
         <img
+          data-admin-crown
           src="css/icon/crown.svg"
-          alt="관리자"
-          class="block size-4 shrink-0 brightness-0 invert"
+          alt=""
+          class="hidden size-4 shrink-0 brightness-0 invert"
         />
-        <span class="whitespace-nowrap text-sm font-bold text-orange-500">
-          관리자
-        </span>
+        <span data-account-email class="max-w-40 truncate text-sm"></span>
       </a>
       <button
         data-dynamic-auth="logout"
@@ -808,6 +810,7 @@
             window.stopPersonalAlertStream?.();
             var $headerInner = $("header > div");
             $headerInner.find("[data-dynamic-auth]").remove();
+            $("#writeNoticeLink").toggleClass("hidden", currentUser?.role !== "admin");
 
             var $userStatus = $("#userStatusText");
             var $userActions = $("#userActions").empty();
@@ -821,15 +824,11 @@
 
               if (headerLoggedInTpl && headerLoggedInTpl.content) {
                 var $headerFrag = $(headerLoggedInTpl.content.cloneNode(true));
-                $headerFrag
-                  .find('[data-dynamic-auth="email"]')
-                  .text(currentUser.email || "");
-
+                var email = currentUser.email || "계정";
+                $headerFrag.find('[data-dynamic-auth="account"]').attr("title", email);
+                $headerFrag.find("[data-account-email]").text(email);
                 if (currentUser.role === "admin") {
-                  $headerFrag
-                    .find('[data-dynamic-auth="admin"]')
-                    .removeClass("hidden")
-                    .addClass("flex");
+                  $headerFrag.find("[data-admin-crown]").removeClass("hidden").addClass("block");
                 }
 
                 $headerFrag
@@ -1457,10 +1456,9 @@
 
           var categoryName = board.type || board.community_type || "일반";
           var matchedCommunity = communities.find(function (c) {
-            return (
-              c.title === categoryName ||
-              (activeCommunityId && Number(c.id) === Number(activeCommunityId))
-            );
+            return c.title === categoryName;
+          }) || communities.find(function (c) {
+            return Number(c.id) === activeCommunityId;
           });
 
           if (matchedCommunity) {
@@ -1471,6 +1469,12 @@
             );
             renderCommunitiesSidebar();
           }
+
+          var writeParams = new URLSearchParams();
+          if (activeCommunityId > 0) writeParams.set("communityId", activeCommunityId);
+          $("#writeLink").attr("href", writeParams.size ? "write.html?" + writeParams : "write.html");
+          writeParams.set("notice", "1");
+          $("#writeNoticeLink").attr("href", "write.html?" + writeParams);
 
           var badgeColor =
             board.colorCode ||

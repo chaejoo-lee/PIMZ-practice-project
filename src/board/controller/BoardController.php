@@ -305,7 +305,7 @@ class BoardController
     {
         $title = $_POST['title'] ?? '';
         $content = $_POST['content'] ?? '';
-        $notice = ((bool) $_POST['is_notice']) ? "NOTI" : "POST";
+        $isNotice = filter_var($_POST['is_notice'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $images = $_FILES['images'] ?? [];
         $communityId = (int) ($_POST['community_id'] ?? 0);
 
@@ -315,7 +315,7 @@ class BoardController
             throw new InvalidArgumentException("접근 권한이 없습니다.", 401);
         }
 
-        if ($notice && $userInfoDto->role !== "admin") {
+        if ($isNotice && $userInfoDto->role !== "admin") {
             throw new InvalidArgumentException("관리자 권한이 필요합니다.", 403);
         }
 
@@ -334,7 +334,7 @@ class BoardController
             title: $title,
             content: $content,
             communityId: $communityId,
-            notice: $notice,
+            notice: $isNotice ? "NOTI" : "POST",
         );
 
         // 이미지 업로드

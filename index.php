@@ -1,16 +1,5 @@
 <?php
 
-if (PHP_SAPI === 'cli-server') {
-    $requestPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    if (
-        is_string($requestPath)
-        && preg_match('~\A/uploads/[1-9][0-9]*/[a-f0-9]{12}\.(?:jpe?g|png|gif|webp|avif|bmp|ico)\z~', $requestPath)
-    ) {
-        return false;
-    }
-}
-
-
 require_once __DIR__ . '/vendor/autoload.php';
 
 
