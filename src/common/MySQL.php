@@ -74,7 +74,7 @@ class MySQL
             if (
                 str_contains($name, 'password')
                 || str_contains($name, 'token')
-                || in_array($name, ['api_key', 'authorization', 'client_secret', 'data', 'secret', 'session', 'session_id'], true)
+                || in_array($name, ['api_key', 'authorization', 'client_secret', 'comment_preview', 'data', 'secret', 'session', 'session_id'], true)
             ) {
                 $row[$column] = '[REDACTED]';
             }

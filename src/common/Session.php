@@ -42,7 +42,6 @@ class Session
 
     public function getUserBySession(?string $session): ?UserInfoDto
     {
-        error_log("session id : " . $session);
         if (empty($session)) {
             return null;
         }
