@@ -805,6 +805,7 @@
 
         function renderAuthUI() {
           try {
+            window.stopPersonalAlertStream?.();
             var $headerInner = $("header > div");
             $headerInner.find("[data-dynamic-auth]").remove();
 
@@ -835,6 +836,9 @@
                   .find('[data-dynamic-auth="logout"]')
                   .on("click", handleLogout);
 
+                if (window.createPersonalAlertButton) {
+                  $headerInner.append(createPersonalAlertButton(API_BASE_URL, getAuthHeaders));
+                }
                 $headerInner.append($headerFrag);
               }
 
@@ -1811,7 +1815,18 @@
         renderCommunitiesSidebar();
         renderMainCommentForm();
         renderUserHistory();
-        loadIdentity();
+        // The shared alert templates and behavior are defined in index.html.
+        $.ajax({ url: "./index.html", dataType: "html" }).then(function (markup) {
+          var source = new DOMParser().parseFromString(markup, "text/html");
+          var templates = source.getElementById("sharedAlertTemplates");
+          var script = source.getElementById("indexPageScript");
+          var alertCode = script?.textContent.match(/\/\* shared-alerts:start \*\/([\s\S]*?)\/\* shared-alerts:end \*\//);
+          if (!templates || !alertCode) throw new Error("Shared alert resources were not found.");
+          $(templates).appendTo("body");
+          $.globalEval(alertCode[1]);
+        }).fail(function (error) {
+          console.error("알림 스크립트를 불러오지 못했습니다.", error);
+        }).always(loadIdentity);
       });
     </script>
   </body>
