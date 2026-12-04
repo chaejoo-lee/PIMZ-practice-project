@@ -1,0 +1,27 @@
+<template id="historyEmptyTemplate">
+  <p data-history-empty class="text-xs text-[#8ea0a9]"></p>
+</template>
+
+<template id="historyCardTemplate">
+  <div class="border-b-2 border-[#202527] py-2">
+    <a
+      data-history-link
+      class="block rounded-xl py-2 p-3 transition hover:border-[#343e43] hover:bg-mist-800"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span
+          data-history-community
+          class="inline-block max-w-full truncate rounded-md bg-[#222a2e] px-2 py-0.5 text-xs font-bold text-white"
+        ></span>
+      </div>
+      <p
+        data-history-title
+        class="mt-1.5 line-clamp-1 text-sm font-bold text-white"
+      ></p>
+      <p
+        data-history-summary
+        class="mt-1 truncate text-xs text-[#9baab1]"
+      ></p>
+    </a>
+  </div>
+</template>

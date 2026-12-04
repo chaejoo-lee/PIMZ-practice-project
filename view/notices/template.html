@@ -1,0 +1,62 @@
+<template id="noticeDialogTemplate">
+  <dialog
+    id="noticeDialog"
+    aria-labelledby="noticeDialogTitle"
+    class="fixed inset-0 m-auto max-h-none w-[calc(100%-2rem)] max-w-xl overflow-visible rounded-xl border border-[#252c2f] bg-[#13181a] text-white backdrop:bg-black/70"
+  >
+    <div class="flex max-h-[calc(70dvh-2rem)] flex-col">
+      <div
+        class="flex items-center justify-between gap-4 border-b border-[#252c2f] px-5 py-4"
+      >
+        <h2 id="noticeDialogTitle" class="flex items-center gap-2 text-lg font-black">
+          공지사항
+          <span data-notice-count class="rounded-full bg-[#2a3338] px-2 py-0.5 text-xs font-bold text-white" hidden></span>
+        </h2>
+        <form method="dialog" class="shrink-0">
+          <button
+            type="submit"
+            autofocus
+            class="min-h-11 cursor-pointer px-3 text-sm font-bold text-[#cbd5d9]"
+          >
+            닫기
+          </button>
+        </form>
+      </div>
+      <div
+        id="noticeList"
+        class="grid gap-3 overflow-y-auto overscroll-contain px-5 py-4 text-sm wrap-anywhere"
+      >
+        <section id="siteNotices" aria-labelledby="siteNoticesTitle">
+          <h3 id="siteNoticesTitle" class="mb-2 font-bold">전체 공지</h3>
+          <div data-notice-items class="grid gap-3" aria-live="polite"></div>
+          <p data-notice-status role="status"></p>
+        </section>
+        <section
+          id="communityNotices"
+          aria-labelledby="communityNoticesTitle"
+          hidden
+        >
+          <h3 id="communityNoticesTitle" class="mb-2 font-bold">
+            커뮤니티 공지
+          </h3>
+          <div data-notice-items class="grid gap-3" aria-live="polite"></div>
+          <p data-notice-status role="status"></p>
+          <div
+            id="communityNoticesEnd"
+            style="height: 1px"
+            aria-hidden="true"
+          ></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+</template>
+
+<template id="noticeItemTemplate">
+  <a
+    class="block rounded-lg border border-[#252c2f] px-4 py-3 hover:bg-[#171c1e]"
+  >
+    <h4 data-notice-title class="font-bold"></h4>
+    <p data-notice-content class="mt-2 whitespace-pre-wrap text-[#cbd5d9]"></p>
+  </a>
+</template>

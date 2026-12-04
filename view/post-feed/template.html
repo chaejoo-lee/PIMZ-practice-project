@@ -1,0 +1,53 @@
+<template id="postTemplate">
+  <article class="min-w-0 border-b border-b-mist-500">
+    <div
+      class="min-w-0 rounded-2xl px-2 py-3 transition-colors hover:bg-mist-600/20 sm:px-5 sm:py-4"
+    >
+      <div
+        class="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs sm:mb-3 sm:gap-y-2 sm:text-sm"
+      >
+        <div
+          class="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1"
+        >
+          <span data-author class="min-w-0 max-w-full truncate"> </span>
+          <span
+            data-secret
+            class="hidden shrink-0 text-xs font-bold text-amber-300"
+          >
+          </span>
+          <time
+            data-date
+            class="min-w-0 max-w-full wrap-anywhere text-[#7f9199]"
+          ></time>
+        </div>
+        <span
+          data-category
+          class="min-w-0 max-w-full truncate rounded-full bg-[#273033] px-2 py-0.5 font-bold text-white sm:px-2.5 sm:py-1"
+        >
+          커뮤니티
+        </span>
+      </div>
+      <a data-link class="block min-w-0">
+        <h2
+          data-title
+          class="line-clamp-2 wrap-anywhere text-base font-black sm:line-clamp-none sm:text-xl"
+        ></h2>
+        <p
+          data-excerpt
+          class="mt-1 line-clamp-2 wrap-anywhere text-sm leading-5 text-[#aebbc0] sm:mt-2 sm:text-base sm:leading-7"
+        ></p>
+        <img
+          data-image
+          class="mt-2 max-h-48 w-full rounded-xl bg-mist-800 object-contain object-center sm:mt-4 sm:max-h-105 sm:rounded-2xl"
+          alt="게시글 이미지"
+        />
+      </a>
+      <div
+        class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold text-[#91a1a8] sm:mt-4 sm:gap-x-4 sm:text-sm"
+      >
+        <span data-votes class="whitespace-nowrap"> </span>
+        <span data-comments class="whitespace-nowrap"> </span>
+      </div>
+    </div>
+  </article>
+</template>

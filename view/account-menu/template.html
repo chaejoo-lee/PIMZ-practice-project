@@ -1,0 +1,47 @@
+<template id="headerLoggedInTemplate">
+  <a
+    data-dynamic-auth="account"
+    href="account.html"
+    class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 text-slate-400 hover:bg-[#242a2c] hover:text-white sm:gap-1 sm:px-2"
+  >
+    <img
+      data-admin-crown
+      src="/css/icon/crown.svg"
+      alt=""
+      class="hidden size-4 shrink-0"
+    />
+    <span data-account-email class="max-w-32 truncate text-sm font-bold"></span>
+  </a>
+  <button
+    data-dynamic-auth="logout"
+    type="button"
+    class="min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 text-left text-sm text-slate-400 hover:bg-[#242a2c] hover:text-white sm:px-2"
+  >
+    로그아웃
+  </button>
+</template>
+
+<template id="userActionsLoggedInTemplate">
+  <button
+    type="button"
+    data-action="logout"
+    class="whitespace-nowrap rounded-lg bg-[#242a2d] px-3 py-2 text-center font-bold text-white hover:bg-[#2f373b]"
+  >
+    로그아웃
+  </button>
+</template>
+
+<template id="userActionsGuestTemplate">
+  <a
+    href="signin.html"
+    class="whitespace-nowrap rounded-lg bg-[#242a2d] px-3 py-2 text-center font-bold text-white hover:bg-[#2f373b]"
+  >
+    로그인
+  </a>
+  <a
+    href="signup.html"
+    class="whitespace-nowrap rounded-lg bg-white px-3 py-2 text-center font-bold text-[#101314] hover:bg-slate-200"
+  >
+    회원가입
+  </a>
+</template>
