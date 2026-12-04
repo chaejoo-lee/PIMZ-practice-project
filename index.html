@@ -349,6 +349,57 @@
       </div>
     </div>
 
+    <template id="sharedAlertTemplates">
+      <template id="personalAlertButtonTemplate">
+        <button
+          type="button"
+          data-dynamic-auth="alerts"
+          aria-label="내 알림"
+          aria-haspopup="dialog"
+          class="relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-[#242a2c]"
+        >
+          <img src="./css/icon/bell.svg" alt="" class="size-5 brightness-0 invert" />
+          <span
+            data-alert-badge
+            aria-hidden="true"
+            hidden
+            style="position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #f43f5e"
+          ></span>
+        </button>
+      </template>
+
+      <template id="personalAlertDialogTemplate">
+        <dialog
+          id="personalAlertDialog"
+          aria-labelledby="personalAlertTitle"
+          class="fixed inset-0 m-auto max-h-none w-[calc(100%-2rem)] max-w-xl overflow-visible rounded-xl border border-[#252c2f] bg-[#13181a] text-white backdrop:bg-black/70"
+        >
+          <div class="flex items-center justify-between gap-4 border-b border-[#252c2f] px-5 py-4">
+            <h2 id="personalAlertTitle" class="text-lg font-black">내 알림</h2>
+            <form method="dialog">
+              <button type="submit" autofocus class="min-h-11 cursor-pointer px-3 text-sm font-bold text-[#cbd5d9]">닫기</button>
+            </form>
+          </div>
+          <div data-alert-scroll class="overflow-y-auto overscroll-contain px-5 py-4 text-sm wrap-anywhere" style="max-height: min(55dvh, 26rem)">
+            <ul data-alert-list class="grid gap-2"></ul>
+            <p data-alert-status role="status"></p>
+            <button type="button" data-alert-retry hidden class="min-h-11 cursor-pointer font-bold text-[#cbd5d9]">다시 시도</button>
+            <div data-alert-end style="height: 1px" aria-hidden="true"></div>
+          </div>
+        </dialog>
+      </template>
+
+      <template id="personalAlertItemTemplate">
+        <li class="rounded-lg border border-[#252c2f]">
+          <div data-alert-content class="block w-full rounded-lg px-4 py-3 text-left">
+            <span data-alert-message class="block"></span>
+            <span data-alert-preview hidden class="mt-1 block truncate"></span>
+            <time class="mt-2 block text-xs text-slate-400"></time>
+          </div>
+        </li>
+      </template>
+    </template>
+
     <dialog
       id="noticeDialog"
       aria-labelledby="noticeDialogTitle"
@@ -554,7 +605,353 @@
       </article>
     </template>
 
-    <script>
+    <script id="indexPageScript">
+      /* shared-alerts:start */
+      (function ($) {
+        function formatAge(timestamp, now) {
+          var minutes = Math.floor((now - timestamp) / 60000);
+          if (minutes < 1) return "방금 전";
+          if (minutes < 60) return minutes + "분 전";
+
+          var hours = Math.floor(minutes / 60);
+          if (hours < 24) return hours + "시간 전";
+          return Math.floor(hours / 24) + "일 전";
+        }
+
+        window.setRelativeTime = function (element, createdAt) {
+          if (!element || !createdAt) return;
+          var value = createdAt.trim().replace(" ", "T");
+          // DB timestamps without a time zone use Korea Standard Time.
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value)) {
+            value += "+09:00";
+          }
+          var timestamp = Date.parse(value);
+          if (!Number.isFinite(timestamp)) return;
+
+          $(element).attr({
+            datetime: new Date(timestamp).toISOString(),
+            title: createdAt,
+            "data-relative-time": "",
+          }).text(formatAge(timestamp, Date.now()));
+        };
+
+        window.setInterval(function () {
+          var now = Date.now();
+          $("time[data-relative-time][datetime]").each(function () {
+            var label = formatAge(Date.parse(this.dateTime), now);
+            if ($(this).text() !== label) $(this).text(label);
+          });
+        }, 30000);
+
+        var panel;
+        var alertStream;
+
+        function pauseAlertStream() {
+          alertStream?.controller?.abort();
+          clearTimeout(alertStream?.retry);
+        }
+
+        window.stopPersonalAlertStream = function () {
+          pauseAlertStream();
+          alertStream = null;
+        };
+
+        $(window).on("pagehide", pauseAlertStream).on("pageshow", function (event) {
+          if (event.originalEvent?.persisted && alertStream) connectAlertStream(alertStream);
+        });
+
+        function connectAlertStream(stream) {
+          var controller = new AbortController();
+          stream.controller = controller;
+
+          async function listen() {
+            var headers = stream.getAuthHeaders();
+            if (!headers.Authorization || controller.signal.aborted) return;
+
+            try {
+              var subscription = await fetch(stream.baseUrl + "/event", {
+                headers: headers,
+                signal: controller.signal,
+              });
+              if ([401, 403, 404].includes(subscription.status)) {
+                await subscription.body?.cancel();
+                return;
+              }
+              if (!subscription.ok) {
+                await subscription.body?.cancel();
+                throw new Error("Could not obtain an alert subscription");
+              }
+
+              var { body: connection } = await subscription.json();
+              var response = await fetch(connection.url, {
+                headers: { Authorization: "Bearer " + connection.ticket },
+                signal: controller.signal,
+              });
+              var contentType = response.headers.get("Content-Type") || "";
+              if (response.ok && contentType.startsWith("text/event-stream") && response.body) {
+                // Read the current state after subscribing so an alert created while connecting is covered.
+                fetch(stream.baseUrl + "/event/state", { headers: headers, signal: controller.signal })
+                  .then(async function (state) {
+                    if (!state.ok) return;
+                    var { body } = await state.json();
+                    var id = body?.data?.latestAlertId;
+                    if (!controller.signal.aborted && Number.isSafeInteger(id) && id > 0) stream.showBadge(id);
+                  })
+                  .catch(function () {});
+
+                await readAlertStream(response.body, stream.showBadge);
+              } else {
+                await response.body?.cancel();
+              }
+            } catch {
+              // Transient failures are retried while this connection is active.
+            }
+            if (!controller.signal.aborted) stream.retry = setTimeout(listen, 3000);
+          }
+
+          listen();
+        }
+
+        async function readAlertStream(body, showBadge) {
+          var reader = body.getReader();
+          var decoder = new TextDecoder();
+          var buffer = "";
+          var eventName = "";
+          var data = [];
+
+          try {
+            while (true) {
+              var { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+
+              var lineEnd;
+              while ((lineEnd = buffer.indexOf("\n")) !== -1) {
+                var line = buffer.slice(0, lineEnd).replace(/\r$/, "");
+                buffer = buffer.slice(lineEnd + 1);
+                if (line === "") {
+                  if (data.length && (eventName === "alert.unread" || eventName === "alert.created")) {
+                    var alert = JSON.parse(data.join("\n"));
+                    var id = eventName === "alert.unread" ? alert.latestAlertId : alert.id;
+                    if (Number.isSafeInteger(id) && id > 0) showBadge(id);
+                  }
+                  eventName = "";
+                  data = [];
+                } else if (line.startsWith("event:")) {
+                  eventName = line.slice(6).trimStart();
+                } else if (line.startsWith("data:")) {
+                  data.push(line.slice(5).replace(/^ /, ""));
+                }
+              }
+            }
+          } finally {
+            reader.releaseLock();
+          }
+        }
+
+        function cloneAlertTemplate(selector) {
+          var templates = $("#sharedAlertTemplates")[0].content;
+          return $(document.importNode(templates.querySelector(selector).content.firstElementChild, true));
+        }
+
+        function createPanel() {
+          var $dialog = cloneAlertTemplate("#personalAlertDialogTemplate").appendTo("body");
+          var dialog = $dialog[0];
+          var $scroll = $dialog.find("[data-alert-scroll]");
+          var $list = $dialog.find("[data-alert-list]");
+          var $status = $dialog.find("[data-alert-status]");
+          var $retry = $dialog.find("[data-alert-retry]");
+          var end = $dialog.find("[data-alert-end]")[0];
+          var active;
+          var observer = new IntersectionObserver(function (entries) {
+            if (active && entries.some((entry) => entry.isIntersecting)) loadPage(active);
+          }, { root: $scroll[0] });
+
+          function request(state, path, method = "GET") {
+            return $.ajax({
+              url: state.baseUrl + path,
+              method: method,
+              headers: state.getAuthHeaders(),
+              dataType: "json",
+            });
+          }
+
+          function renderAlert(alert, state) {
+            var $item = cloneAlertTemplate("#personalAlertItemTemplate");
+            var $readContent = $item.find("[data-alert-content]");
+            var $content = $readContent;
+            var canOpenBoard = Number.isInteger(alert.boardId) && alert.boardId > 0;
+            if (canOpenBoard || !alert.isRead) {
+              $content = $(canOpenBoard ? "<a>" : "<button>")
+                .attr("class", $readContent.attr("class"))
+                .append($readContent.contents());
+              $readContent.replaceWith($content);
+            }
+
+            var $message = $content.find("[data-alert-message]").text(alert.message);
+            var $preview = $content.find("[data-alert-preview]").text(alert.preview || "").prop("hidden", !alert.preview);
+
+            function setTextBrightness(bright) {
+              $message.toggleClass("font-bold text-white", bright).toggleClass("text-slate-400", !bright);
+              $preview.toggleClass("text-[#e2e8f0]", bright).toggleClass("text-slate-500", !bright);
+            }
+
+            setTextBrightness(!alert.isRead || state.newAlertIds.has(alert.id));
+            var $time = $content.find("time").text(alert.createdAt || "");
+            setRelativeTime($time[0], alert.createdAt);
+
+            if (canOpenBoard) {
+              var params = new URLSearchParams({ id: alert.boardId });
+              if (alert.communityId) params.set("communityId", alert.communityId);
+              $content.attr("href", "board.html?" + params.toString()).addClass("hover:bg-[#171c1e]");
+            } else if (!alert.isRead) {
+              $content.attr("type", "button").addClass("cursor-pointer hover:bg-[#171c1e]");
+            }
+
+            if (!alert.isRead) {
+              var readPath = "/event/read?id=" + alert.id;
+              $content.on("click", async function (event) {
+                if (canOpenBoard && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+                  request(state, readPath, "PATCH");
+                  return;
+                }
+
+                event.preventDefault();
+                if ($content.attr("aria-disabled")) return;
+                $content.attr("aria-disabled", "true");
+                var readError = "알림을 읽음 처리하지 못했습니다. 다시 눌러 주세요.";
+                if ($status.text() === readError) $status.empty();
+
+                try {
+                  await request(state, readPath, "PATCH");
+                  if (!canOpenBoard && active === state && dialog.open) {
+                    setTextBrightness(false);
+                    var hadFocus = $content.is(":focus");
+                    $content.replaceWith($readContent.append($content.contents()));
+                    if (hadFocus) $readContent.attr("tabindex", -1)[0].focus({ preventScroll: true });
+                  }
+                } catch {
+                  if (!canOpenBoard && active === state && dialog.open) $status.text(readError);
+                } finally {
+                  $content.removeAttr("aria-disabled");
+                }
+
+                if (canOpenBoard && active === state && dialog.open) window.location.assign($content.attr("href"));
+              });
+            }
+            return $item;
+          }
+
+          async function loadPage(state) {
+            if (state.loading || !state.hasMore || !dialog.open) return;
+            state.loading = true;
+            observer.unobserve(end);
+            $retry.prop("hidden", true);
+            $status.text("알림을 불러오는 중입니다.");
+
+            try {
+              if (!state.markedAllRead) {
+                var readResponse = await request(state, "/event/read/all", "PATCH");
+                state.markedAllRead = true;
+                state.newAlertIds = new Set(readResponse.body.unreadIds);
+                state.acknowledgeAlerts(readResponse.body.throughId);
+                if (active !== state || !dialog.open) return;
+              }
+
+              var params = new URLSearchParams({ limit: "5" });
+              if (state.cursor !== null) params.set("cursor", state.cursor);
+              state.pageRequest = request(state, "/event/alerts?" + params.toString());
+              var page = (await state.pageRequest).body;
+              if (active !== state || !dialog.open) return;
+
+              $.each(page.alerts, function (_, alert) { $list.append(renderAlert(alert, state)); });
+              state.cursor = page.nextCursor;
+              state.hasMore = state.cursor !== null;
+              $status.text($list.children().length ? "" : "받은 알림이 없습니다.");
+              if (state.hasMore) observer.observe(end);
+            } catch {
+              if (active !== state || !dialog.open) return;
+              $status.text(state.markedAllRead ? "알림을 불러오지 못했습니다." : "알림을 읽음 처리하지 못했습니다.");
+              $retry.prop("hidden", false);
+            } finally {
+              state.pageRequest = null;
+              state.loading = false;
+            }
+          }
+
+          $retry.on("click", function () {
+            if (active) loadPage(active);
+          });
+          $dialog.on("click", function (event) {
+            if (event.target === dialog) dialog.close();
+          }).on("close", function () {
+            if (dialog.open) return;
+            observer.disconnect();
+            active?.pageRequest?.abort();
+            active = null;
+          });
+
+          return {
+            open: function (baseUrl, getAuthHeaders, acknowledgeAlerts) {
+              if (dialog.open) return;
+              observer.disconnect();
+              active?.pageRequest?.abort();
+              active = {
+                baseUrl: baseUrl,
+                getAuthHeaders: getAuthHeaders,
+                acknowledgeAlerts: acknowledgeAlerts,
+                cursor: null,
+                hasMore: true,
+                loading: false,
+                markedAllRead: false,
+                newAlertIds: new Set(),
+                pageRequest: null,
+              };
+              $list.empty();
+              $scroll.scrollTop(0);
+              dialog.showModal();
+              loadPage(active);
+            },
+          };
+        }
+
+        window.createPersonalAlertButton = function (baseUrl, getAuthHeaders) {
+          var readThroughId = 0;
+          var newestBadgeId = 0;
+          var $button = cloneAlertTemplate("#personalAlertButtonTemplate");
+          var $badge = $button.find("[data-alert-badge]");
+
+          function setBadge(visible) {
+            $badge.prop("hidden", !visible);
+            $button.attr("aria-label", visible ? "내 알림, 새 알림 있음" : "내 알림");
+          }
+
+          function acknowledgeAlerts(id) {
+            if (id !== null) readThroughId = Math.max(readThroughId, id);
+            if (newestBadgeId <= readThroughId) setBadge(false);
+          }
+
+          $button.on("click", function () {
+            panel ??= createPanel();
+            panel.open(baseUrl, getAuthHeaders, acknowledgeAlerts);
+          });
+
+          window.stopPersonalAlertStream();
+          alertStream = {
+            baseUrl: baseUrl,
+            getAuthHeaders: getAuthHeaders,
+            showBadge: function (id) {
+              if (id <= readThroughId) return;
+              newestBadgeId = Math.max(newestBadgeId, id);
+              setBadge(true);
+            },
+          };
+          connectAlertStream(alertStream);
+          return $button[0];
+        };
+      })(jQuery);
+      /* shared-alerts:end */
+
       var API_BASE_URL =
         window.LOCAL_API_URL || "https://dev01.ezapps.co.kr/index.php";
       var HISTORY_STORAGE_KEY = "community.visitHistory.";
@@ -743,42 +1140,6 @@
             extra: extra,
           });
         }
-
-        function formatPostAge(timestamp, now) {
-          var minutes = Math.floor((now - timestamp) / 60000);
-          if (minutes < 1) return "방금 전";
-          if (minutes < 60) return minutes + "분 전";
-
-          var hours = Math.floor(minutes / 60);
-          if (hours < 24) return hours + "시간 전";
-          return Math.floor(hours / 24) + "일 전";
-        }
-
-        function setPostDate($time, createdAt) {
-          if (!createdAt) return;
-
-          var value = createdAt.trim().replace(" ", "T");
-          // DB timestamps without a time zone use Korea Standard Time.
-          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value)) {
-            value += "+09:00";
-          }
-
-          var timestamp = Date.parse(value);
-          if (!Number.isFinite(timestamp)) return;
-
-          $time
-            .attr("datetime", new Date(timestamp).toISOString())
-            .attr("title", createdAt)
-            .text(formatPostAge(timestamp, Date.now()));
-        }
-
-        window.setInterval(function () {
-          var now = Date.now();
-          $("#posts [data-date][datetime]").each(function () {
-            var label = formatPostAge(Date.parse(this.dateTime), now);
-            if (this.textContent !== label) this.textContent = label;
-          });
-        }, 30000);
 
         function getSessionId() {
           return localStorage.getItem("SessionId") || "";
@@ -1006,6 +1367,7 @@
 
         function renderAuthUI() {
           try {
+            stopPersonalAlertStream();
             var $headerActions = $("#headerActions");
             $headerActions.find("[data-dynamic-auth]").remove();
 
@@ -1039,6 +1401,9 @@
                   .on("click", handleLogout);
 
                 $("#headerActionMenu").append($headerFrag);
+                $headerActions.prepend(
+                  createPersonalAlertButton(API_BASE_URL, getAuthHeaders),
+                );
               }
 
               $userStatus.text(
@@ -1450,7 +1815,7 @@
                 $node.find("[data-secret]").removeClass("hidden");
               }
 
-              setPostDate($node.find("[data-date]"), p.createdAt);
+              setRelativeTime($node.find("[data-date]")[0], p.createdAt);
 
               var postHref =
                 "board.html?id=" + p.id + "&communityId=" + targetCommunityId;
