@@ -19,6 +19,5 @@ uploads/
 
 # css
 tailwindcss
-/css/*
-!/css/output.css
+css/
 input.css
