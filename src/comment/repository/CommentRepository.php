@@ -55,7 +55,7 @@ class CommentRepository
     }
 
 
-    public function save(int $boardId, int $userId, string $content, ?int $parentId = null): bool
+    public function save(int $boardId, int $userId, string $content, ?int $parentId = null): int
     {
         $query =
             "INSERT INTO comment(board_id, user_id, content, parent_id, status)
@@ -64,9 +64,9 @@ class CommentRepository
 
 
 
-        MySQL::query($query, [$boardId, $userId, $content, $parentId, true]);
+        $commentId = (int) MySQL::query($query, [$boardId, $userId, $content, $parentId, true]);
         MySQL::query('UPDATE board SET comment_count = comment_count + 1 WHERE id = ?', [$boardId]);
-        return true;
+        return $commentId;
     }
     public function unsetComment(int $id): bool
     {

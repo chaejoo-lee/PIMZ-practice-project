@@ -234,7 +234,7 @@ if ($uri === $baseUrl . '/board/comment') {
     $boardId = (int) $_GET['boardId'];
 
     if ($method === 'POST') {
-        $commentId = (int) $_GET['commentId'];
+        $commentId = (int) ($_GET['commentId'] ?? 0);
         $content = $_POST["comment"];
         $controller->post($currentUser, $boardId, $content, $commentId);
 

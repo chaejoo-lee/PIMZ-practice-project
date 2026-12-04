@@ -2,7 +2,7 @@
 
 namespace src\comment\controller;
 
-use InvalidArgumentException;
+use src\alert\controller\AlertController;
 
 use src\common\JsonResponse;
 use src\auth\dto\UserInfoDto;
@@ -12,7 +12,8 @@ class CommentController
 {
 
     public function __construct(
-        private readonly CommentRepository $commentRepository = new CommentRepository()
+        private readonly CommentRepository $commentRepository = new CommentRepository(),
+        private readonly AlertController $alertController = new AlertController(),
     ) {
     }
 
@@ -24,12 +25,14 @@ class CommentController
      */
     public function post(UserInfoDto $userInfoDto, int $boardId, string $content, ?int $commentId = null): void
     {
-        $this->commentRepository->save(
+        $parentId = empty($commentId) ? null : $commentId;
+        $createdCommentId = $this->commentRepository->save(
             boardId: $boardId,
             userId: $userInfoDto->id,
             content: $content,
-            parentId: empty($commentId) ? null : $commentId,
+            parentId: $parentId,
         );
+        $this->alertController->notifyComment((int) $userInfoDto->id, $boardId, $createdCommentId, $parentId);
 
         JsonResponse::send(
             status: 200,
