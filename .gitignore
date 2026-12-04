@@ -5,6 +5,8 @@ save.sql
 # JS
 js/
 
+.openai
+
 # Composer
 vendor/ 
 composer.json
@@ -17,5 +19,6 @@ uploads/
 
 # css
 tailwindcss
-css/
+/css/*
+!/css/output.css
 input.css

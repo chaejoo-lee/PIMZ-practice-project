@@ -176,7 +176,7 @@ src/                                  # 백엔드 PHP 소스 코드
 index.php                             # 백엔드 API 진입점
 
 index.html                            # 게시글 목록과 공지사항 모달
-admin.html                            # 관리자 페이지와 공지 관리
+account.html                          # 계정 관리와 관리자 메뉴
 board.html                            # 게시글 상세 및 댓글/답글
 signin.html                           # 로그인
 signup.html                           # 회원가입
@@ -184,6 +184,14 @@ write.html                            # 게시글 작성 및 수정
 
 .gitignore                            # Git 제외 파일 목록
 ```
+
+## Tailwind CSS 빌드
+
+각 HTML 페이지는 css/output.css를 읽습니다. 개발 중에는 저장소 루트에서 아래 명령으로 이 파일을 갱신합니다.
+
+~~~powershell
+npx @tailwindcss/cli -i ./input.css -o ./css/output.css --watch
+~~~
 
 ## ERD
 
