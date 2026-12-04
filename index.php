@@ -6,6 +6,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use src\account\controller\AccountController;
 use src\admin\controller\AdminController;
+use src\alert\controller\AlertController;
 use src\auth\controller\AuthController;
 use src\board\controller\BoardController;
 use src\comment\controller\CommentController;
@@ -18,7 +19,7 @@ use Dotenv\Dotenv;
 
 header("Access-Control-Allow-Origin: *"); // CORS 
 header("Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Community-Password, Comunity-Password");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, Last-Event-ID, X-Requested-With, Community-Password, Comunity-Password");
 header("Access-Control-Expose-Headers: Authorization");
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -57,6 +58,44 @@ error_log("[REQUEST] {$method} {$uri}");
 
 $baseUrl = "/index.php";
 
+
+if (in_array($uri, [$baseUrl . '/event', $baseUrl . '/event/state', $baseUrl . '/event/alerts', $baseUrl . '/event/read', $baseUrl . '/event/read/all'], true)) {
+    $currentUser = $session->getUserBySession($token) ??
+        throw new InvalidArgumentException('권한이 필요합니다', 401);
+    $controller = new AlertController();
+    $recipientId = (int) $currentUser->id;
+
+    if ($uri === $baseUrl . '/event' && $method === 'GET') {
+        $controller->subscription($recipientId);
+    }
+    if ($uri === $baseUrl . '/event/state' && $method === 'GET') {
+        $controller->streamState($recipientId);
+    }
+    if ($uri === $baseUrl . '/event/alerts' && $method === 'GET') {
+        $controller->getPage($recipientId);
+    }
+    if ($uri === $baseUrl . '/event/read') {
+        if ($method === 'GET') {
+            $controller->getUnread($recipientId);
+        }
+        if ($method === 'PATCH') {
+            $controller->markRead($recipientId);
+        }
+    }
+
+    if ($uri === $baseUrl . '/event/read/all' && $method === 'PATCH') {
+        $controller->markAllRead($recipientId);
+    }
+
+    $allow = match ($uri) {
+        $baseUrl . '/event/read' => 'GET, PATCH, OPTIONS',
+        $baseUrl . '/event/read/all' => 'PATCH, OPTIONS',
+        default => 'GET, OPTIONS',
+    };
+    header('Allow: ' . $allow);
+    not_found();
+    exit;
+}
 
 if (str_starts_with($uri, $baseUrl . '/account')) {
     $parts = explode($baseUrl . '/account', $uri, 2);
