@@ -1,7 +1,8 @@
 <?php
 
 require_once __DIR__ . '/vendor/autoload.php';
-require_once __DIR__ . '/src/common/Env.php';
+
+
 
 use src\account\controller\AccountController;
 use src\admin\controller\AdminController;
@@ -13,6 +14,7 @@ use src\common\{Session, JsonResponse};
 use src\like\controller\LikeController;
 use src\notification\controller\NotificationController;
 use src\report\controller\ReportController;
+use Dotenv\Dotenv;
 
 header("Access-Control-Allow-Origin: *"); // CORS 
 header("Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS");
@@ -29,6 +31,8 @@ if ($method === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
+
+Dotenv::createImmutable(__DIR__)->load();
 
 
 // post 제외 다른 http 메서드 적용
