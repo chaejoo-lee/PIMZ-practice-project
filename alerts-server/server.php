@@ -143,7 +143,7 @@ Loop::addPeriodicTimer(15, static function () use (&$subscribers): void {
     }
 });
 
-$listen = $_ENV['ALERT_LISTEN'] ?? '127.0.0.1:8091';
+$listen = $_ENV['ALERT_LISTEN'];
 $socket = new SocketServer($listen);
 $server->listen($socket);
 fwrite(STDOUT, "SSE server listening on {$socket->getAddress()}\n");

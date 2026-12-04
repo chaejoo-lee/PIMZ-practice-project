@@ -22,7 +22,7 @@ class Event
         }
 
         return [
-            'url' => $_ENV['ALERT_LISTEN'] . '/event',
+            'url' => $_ENV['ALERT_INTERNAL_URL'] . '/event',
             'ticket' => $ticket,
         ];
     }
@@ -52,7 +52,7 @@ class Event
             throw new InvalidArgumentException('알림 응답이 너무 큽니다.', 500);
         }
 
-        $baseUrl = $_ENV['ALERT_LISTEN'];
+        $baseUrl = $_ENV['ALERT_INTERNAL_URL'];
         $token = hash_hmac('sha256', 'publish', $secret);
         $request = curl_init(rtrim($baseUrl, '/') . $path);
         curl_setopt_array($request, [
