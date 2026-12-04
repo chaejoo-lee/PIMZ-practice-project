@@ -25,12 +25,13 @@
         </button>
         <a href="index.html" class="text-xl font-black">EZ LINK</a>
         <span
-          id="adminBadge" class="ml-auto hidden items-center gap-2 px-3 py-1 text-sm font-bold text-orange-500"
+          id="adminBadge"
+          class="ml-auto hidden items-center gap-2 px-3 py-1 text-sm font-bold text-orange-600"
         >
           <img
             src="css/icon/crown.svg"
             alt="관리자"
-            class="block size-4 shrink-0 brightness-0 invert"
+            class="block size-4 shrink-0"
           />
           관리자
         </span>
@@ -59,14 +60,32 @@
         <p class="px-3 py-2 text-xs font-black tracking-wider text-[#8ea0a9]">
           계정 메뉴
         </p>
-        <nav id="accountNav" class="mt-1 grid hidden gap-1" aria-label="계정 메뉴">
-          <button type="button" data-tab="boards" class="admin-nav-btn flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-bold transition hover:bg-[#1d2427]">
+        <nav
+          id="accountNav"
+          class="mt-1 grid hidden gap-1"
+          aria-label="계정 메뉴"
+        >
+          <button
+            type="button"
+            data-tab="boards"
+            class="admin-nav-btn flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-bold transition hover:bg-[#1d2427]"
+          >
             <span>내 글</span>
           </button>
-          <button type="button" data-tab="password" class="admin-nav-btn flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-bold transition hover:bg-[#1d2427]">
+          <button
+            type="button"
+            data-tab="password"
+            class="admin-nav-btn flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-bold transition hover:bg-[#1d2427]"
+          >
             <span>비밀번호 변경</span>
           </button>
-          <p data-admin-heading hidden class="mt-4 px-3 py-2 text-xs font-black tracking-wider text-[#8ea0a9]">관리자 메뉴</p>
+          <p
+            data-admin-heading
+            hidden
+            class="mt-4 px-3 py-2 text-xs font-black tracking-wider text-[#8ea0a9]"
+          >
+            관리자 메뉴
+          </p>
           <button
             type="button"
             data-admin-only
@@ -110,6 +129,7 @@
             <span>공지 관리</span>
             <span
               data-notification-count
+              title="현재 페이지 공지 수"
               class="px-2 py-0.5 text-xs font-bold text-[#cbd5d9]"
               >0</span
             >
@@ -130,18 +150,37 @@
         <div class="mb-6 border-b border-[#2a3033] pb-4">
           <h1 class="text-2xl font-black">계정 관리</h1>
           <p id="accountEmail" class="mt-2 text-sm text-[#9baab1]"></p>
-          <p id="message" class="mt-2 text-sm text-[#9baab1]" role="status">계정 정보를 확인하는 중입니다.</p>
+          <p id="message" class="mt-2 text-sm text-[#9baab1]" role="status">
+            계정 정보를 확인하는 중입니다.
+          </p>
         </div>
 
         <section data-panel="boards" class="admin-panel hidden min-w-0">
           <h2 class="text-lg font-black">내 글</h2>
           <form id="boardSearch" class="my-4 flex gap-2" role="search">
-            <input name="search" type="search" aria-label="내 글 검색" placeholder="제목 또는 내용 검색" class="min-w-0 flex-1 text-sm rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none" />
-            <button type="submit" class="text-sm cursor-pointer rounded-full bg-white px-5 py-2.5 font-black text-[#101314] hover:bg-slate-200">검색</button>
+            <input
+              name="search"
+              type="search"
+              aria-label="내 글 검색"
+              placeholder="제목 또는 내용 검색"
+              class="min-w-0 flex-1 text-sm rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="text-sm cursor-pointer rounded-full bg-white px-5 py-2.5 font-black text-[#101314] hover:bg-slate-200"
+            >
+              검색
+            </button>
           </form>
           <p id="boardStatus" class="text-sm text-[#9baab1]" role="status"></p>
           <ul id="myBoards" class="divide-y divide-[#202527]"></ul>
-          <button id="moreBoards" type="button" class="mt-4 hidden cursor-pointer rounded-xl border border-[#252c2f] px-4 py-2 text-sm font-bold hover:bg-[#1d2427]">더 보기</button>
+          <button
+            id="moreBoards"
+            type="button"
+            class="mt-4 hidden cursor-pointer rounded-xl border border-[#252c2f] px-4 py-2 text-sm font-bold hover:bg-[#1d2427]"
+          >
+            더 보기
+          </button>
         </section>
 
         <section data-panel="password" class="admin-panel hidden max-w-xl">
@@ -149,18 +188,45 @@
             <h2 class="text-lg font-black">비밀번호 변경</h2>
             <label class="grid gap-2 text-sm font-bold">
               현재 비밀번호
-              <input type="password" name="existingPassword" autocomplete="current-password" required class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none" />
+              <input
+                type="password"
+                name="existingPassword"
+                autocomplete="current-password"
+                required
+                class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none"
+              />
             </label>
             <label class="grid gap-2 text-sm font-bold">
               새 비밀번호
-              <input type="password" name="newPassword" autocomplete="new-password" required class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none" />
+              <input
+                type="password"
+                name="newPassword"
+                autocomplete="new-password"
+                required
+                class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none"
+              />
             </label>
             <label class="grid gap-2 text-sm font-bold">
               새 비밀번호 확인
-              <input type="password" name="confirmPassword" autocomplete="new-password" required class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none" />
+              <input
+                type="password"
+                name="confirmPassword"
+                autocomplete="new-password"
+                required
+                class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none"
+              />
             </label>
-            <button type="submit" class="mt-1 cursor-pointer rounded-full bg-white px-5 py-2.5 font-black text-[#101314] hover:bg-slate-200">비밀번호 변경</button>
-            <p id="passwordStatus" class="text-sm text-[#9baab1]" role="status"></p>
+            <button
+              type="submit"
+              class="mt-1 cursor-pointer rounded-full bg-white px-5 py-2.5 font-black text-[#101314] hover:bg-slate-200"
+            >
+              비밀번호 변경
+            </button>
+            <p
+              id="passwordStatus"
+              class="text-sm text-[#9baab1]"
+              role="status"
+            ></p>
           </form>
         </section>
 
@@ -284,40 +350,12 @@
         </section>
 
         <section data-panel="notifications" class="admin-panel hidden min-w-0">
-          <form id="createNotification" class="grid max-w-xl gap-4">
-            <h2 class="text-lg font-black">공지 작성</h2>
-            <label class="grid gap-2 text-sm font-bold">
-              제목
-              <input
-                name="title"
-                required
-                placeholder="공지 제목을 입력하세요"
-                class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none"
-              />
-            </label>
-            <label class="grid gap-2 text-sm font-bold">
-              본문
-              <textarea
-                name="content"
-                rows="5"
-                required
-                placeholder="공지 내용을 입력하세요"
-                class="rounded-xl border border-[#252c2f] bg-[#0d1011] p-3 focus:border-[#46545a] focus:outline-none"
-              ></textarea>
-            </label>
-            <button
-              type="submit"
-              class="mt-1 cursor-pointer rounded-full bg-white px-5 py-2.5 font-black text-[#101314] transition hover:bg-slate-200"
-            >
-              공지 등록
-            </button>
-          </form>
-
-          <div class="mt-6">
+          <div>
             <div class="items-center flex-col">
               <h2 class="text-lg font-black">공지 목록</h2>
               <p class="mt-2.5 text-xs font-bold text-[#9baab1]">
-                전체 <span data-notification-count class="text-white">0</span>개
+                현재 페이지
+                <span data-notification-count class="text-white">0</span>개
               </p>
             </div>
             <div class="mt-4 border border-[#252c2f] bg-[#13181a]">
@@ -335,6 +373,53 @@
                 aria-live="polite"
               ></div>
             </div>
+            <p
+              id="notificationListStatus"
+              class="mt-2.5 text-sm text-[#9baab1]"
+              role="status"
+              hidden
+            ></p>
+            <nav
+              id="notificationPagination"
+              class="mt-4 flex items-center justify-center gap-3"
+              aria-label="공지 목록 페이지"
+              hidden
+            >
+              <button
+                id="notificationPrevious"
+                type="button"
+                class="grid size-10 cursor-pointer place-items-center rounded-lg border border-[#252c2f] hover:bg-[#262f33] disabled:opacity-50"
+                aria-label="이전 공지 페이지"
+                aria-controls="notificationList"
+                hidden
+              >
+                <img
+                  src="./css/icon/chevron-left.svg"
+                  alt=""
+                  class="size-4 brightness-0 invert"
+                />
+              </button>
+              <span
+                id="notificationPage"
+                tabindex="-1"
+                class="min-w-12 text-center text-sm font-bold"
+                aria-live="polite"
+              ></span>
+              <button
+                id="notificationNext"
+                type="button"
+                class="grid size-10 cursor-pointer place-items-center rounded-lg border border-[#252c2f] hover:bg-[#262f33] disabled:opacity-50"
+                aria-label="다음 공지 페이지"
+                aria-controls="notificationList"
+                hidden
+              >
+                <img
+                  src="./css/icon/chevron-right.svg"
+                  alt=""
+                  class="size-4 brightness-0 invert"
+                />
+              </button>
+            </nav>
           </div>
         </section>
 
@@ -394,39 +479,6 @@
       </main>
     </div>
 
-    <dialog
-      id="notificationDialog"
-      aria-labelledby="notificationDialogTitle"
-      class="fixed inset-0 m-auto max-h-none w-[calc(100%_-_2rem)] max-w-xl overflow-visible rounded-xl border border-[#252c2f] bg-[#13181a] text-white backdrop:bg-black/70"
-    >
-      <div class="max-h-[calc(100dvh_-_2rem)] overflow-y-auto overscroll-contain wrap-anywhere">
-        <div
-          class="flex items-start justify-between gap-4 border-b border-[#252c2f] px-5 py-4"
-        >
-          <div class="min-w-0">
-            <h2 id="notificationDialogTitle" class="text-lg font-black"></h2>
-            <p
-              id="notificationDialogDate"
-              class="mt-2 text-xs text-[#9baab1]"
-            ></p>
-          </div>
-          <form method="dialog" class="shrink-0">
-            <button
-              type="submit"
-              autofocus
-              class="cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold text-[#cbd5d9] transition hover:bg-[#262f33]"
-            >
-              닫기
-            </button>
-          </form>
-        </div>
-        <p
-          id="notificationDialogBody"
-          class="px-5 py-4 text-sm whitespace-pre-wrap text-[#cbd5d9]"
-        ></p>
-      </div>
-    </dialog>
-
     <template id="communityItemTemplate">
       <article
         class="grid grid-cols-[1.5fr_72px_130px_110px_80px_90px] items-center gap-4 px-4 py-3 text-sm font-bold"
@@ -478,13 +530,10 @@
       <article
         class="grid grid-cols-[170px_1fr_130px_70px] gap-3 border-b border-[#252c2f] bg-[#171d20] px-4 py-2.5 text-xs font-bold text-[#8ea0a9]"
       >
-        <button
-          type="button"
+        <a
           data-notification-title
-          aria-haspopup="dialog"
-          aria-controls="notificationDialog"
-          class="min-w-0 cursor-pointer truncate text-left text-white hover:underline"
-        ></button>
+          class="block min-w-0 truncate self-center text-left text-white hover:underline"
+        ></a>
         <span
           data-notification-content
           class="min-w-0 self-center truncate text-left text-xs font-bold text-[#cbd5d9]"
@@ -544,14 +593,12 @@
           "notifications",
           "download",
         ];
-        var notificationUrl = API_BASE_URL + "/admin/notification";
+        var boardUrl = API_BASE_URL + "/board";
+        var boardNoticesUrl = API_BASE_URL + "/boards/notices";
         var notificationListRequest;
-        var notificationDialog = document.getElementById("notificationDialog");
-
-        notificationDialog.addEventListener("click", function (event) {
-          if (event.target === notificationDialog) notificationDialog.close();
-        });
-
+        var notificationCursors = [null];
+        var notificationPageIndex = 0;
+        var notificationNextCursor = null;
         function headers() {
           return { Authorization: localStorage.getItem("SessionId") || "" };
         }
@@ -708,16 +755,28 @@
               var body = res.body;
               boardCursor = body.nextCursor ?? null;
               body.boards.forEach(function (board) {
-                var url = "board.html?" + new URLSearchParams({
-                  id: board.id,
-                  communityId: board.communityId,
-                });
-                $("<li>").addClass("py-3").append(
-                  $("<a>").attr("href", url).addClass("block font-bold hover:underline").text(board.title),
-                  $("<p>").addClass("mt-1 text-sm text-[#9baab1]").text(
-                    [board.communityTitle, board.createdAt].filter(Boolean).join(" · "),
-                  ),
-                ).appendTo($list);
+                var url =
+                  "board.html?" +
+                  new URLSearchParams({
+                    id: board.id,
+                    communityId: board.communityId,
+                  });
+                $("<li>")
+                  .addClass("py-3")
+                  .append(
+                    $("<a>")
+                      .attr("href", url)
+                      .addClass("block font-bold hover:underline")
+                      .text(board.title),
+                    $("<p>")
+                      .addClass("mt-1 text-sm text-[#9baab1]")
+                      .text(
+                        [board.communityTitle, board.createdAt]
+                          .filter(Boolean)
+                          .join(" · "),
+                      ),
+                  )
+                  .appendTo($list);
               });
               $status.text($list.children().length ? "" : "게시글이 없습니다.");
               $more.toggleClass("hidden", boardCursor === null);
@@ -748,7 +807,10 @@
           if (!availableTabs.length || $submit.prop("disabled")) return;
           var form = this;
           var $status = $("#passwordStatus");
-          if (form.elements.newPassword.value !== form.elements.confirmPassword.value) {
+          if (
+            form.elements.newPassword.value !==
+            form.elements.confirmPassword.value
+          ) {
             $status.text("새 비밀번호와 확인 값이 일치하지 않습니다.");
             return;
           }
@@ -857,107 +919,144 @@
             .fail(fail);
         }
 
-        function loadNotifications() {
+        function syncNotificationPagination() {
+          var hasPrevious = notificationPageIndex > 0;
+          var hasNext = notificationNextCursor !== null;
+          var busy = Boolean(notificationListRequest);
+          $("#notificationPagination").prop("hidden", !hasPrevious && !hasNext);
+          $("#notificationPrevious").prop({
+            hidden: !hasPrevious,
+            disabled: busy,
+          });
+          $("#notificationNext").prop({ hidden: !hasNext, disabled: busy });
+          $("#notificationPage").text(notificationPageIndex + 1 + " 페이지");
+        }
+
+        function renderNotifications(rows) {
+          var $list = $("#notificationList").empty();
+          $("[data-notification-count]").text(rows.length);
+          if (!rows.length) {
+            $list.append(
+              $("<div>")
+                .addClass("px-4 py-6 text-center text-sm text-[#9baab1]")
+                .text("등록된 공지가 없습니다."),
+            );
+            return;
+          }
+
+          rows.forEach(function (item) {
+            var $item = cloneTemplate("notificationItemTemplate");
+            var boardQuery = new URLSearchParams({ id: item.id });
+            $item
+              .find("[data-notification-title]")
+              .attr("href", "board.html?" + boardQuery)
+              .text(item.title);
+            $item.find("[data-notification-content]").text(item.content);
+            $item
+              .find("[data-notification-created-at]")
+              .text(item.createdAt || "");
+            $item.find('[data-action="delete"]').on("click", function () {
+              var $button = $(this).prop("disabled", true);
+              $.ajax({
+                url: boardUrl + "?" + new URLSearchParams({ id: item.id }),
+                type: "DELETE",
+                headers: headers(),
+                dataType: "json",
+              })
+                .done(function () {
+                  loadNotifications(
+                    notificationPageIndex,
+                    notificationCursors[notificationPageIndex],
+                  );
+                })
+                .fail(function (xhr) {
+                  $button.prop("disabled", false);
+                  fail(xhr);
+                });
+            });
+            $list.append($item);
+          });
+        }
+
+        function loadNotifications(pageIndex = 0, cursor = null) {
+          if (!availableTabs.includes("notifications")) return;
           if (notificationListRequest) notificationListRequest.abort();
 
-          var $list = $("#notificationList");
-          notificationListRequest = $.ajax({
-            url: notificationUrl,
+          var restorePaginationFocus = $(document.activeElement).is(
+            "#notificationPrevious, #notificationNext",
+          );
+          var $status = $("#notificationListStatus")
+            .prop("hidden", false)
+            .text("공지를 불러오는 중입니다.");
+          var $list = $("#notificationList").attr("aria-busy", "true");
+          var params = cursor === null ? {} : { cursor: cursor };
+          var request = $.ajax({
+            url: boardNoticesUrl,
             type: "GET",
             headers: headers(),
+            data: params,
             dataType: "json",
             cache: false,
-          })
-            .done(function (res) {
-              var rows = res.body;
-              $("[data-notification-count]").text(rows.length);
-              $list.empty();
+          });
+          notificationListRequest = request;
+          syncNotificationPagination();
 
-              if (!rows.length) {
-                $list.append(
-                  $("<div>")
-                    .addClass("px-4 py-6 text-center text-sm text-[#9baab1]")
-                    .text("등록된 공지가 없습니다."),
+          request
+            .done(function (res) {
+              if (notificationListRequest !== request) return;
+              var body = res?.body;
+              if (!Array.isArray(body?.notices)) {
+                $status.text("공지 목록을 불러오지 못했습니다.");
+                return;
+              }
+              if (!body.notices.length && pageIndex > 0) {
+                loadNotifications(
+                  pageIndex - 1,
+                  notificationCursors[pageIndex - 1],
                 );
                 return;
               }
 
-              rows.forEach(function (item) {
-                var $item = cloneTemplate("notificationItemTemplate");
-                $item
-                  .find("[data-notification-title]")
-                  .text(item.title)
-                  .on("click", function () {
-                    $("#notificationDialogTitle").text(item.title);
-                    $("#notificationDialogDate").text(item.created_at || "");
-                    $("#notificationDialogBody").text(item.content);
-                    notificationDialog.showModal();
-                  });
-                $item.find("[data-notification-content]").text(item.content);
-                $item
-                  .find("[data-notification-created-at]")
-                  .text(item.created_at);
-                $item.find('[data-action="delete"]').on("click", function () {
-                  var $button = $(this).prop("disabled", true);
-                  $.ajax({
-                    url:
-                      notificationUrl +
-                      "?NotiId=" +
-                      encodeURIComponent(item.id),
-                    type: "DELETE",
-                    headers: headers(),
-                    dataType: "json",
-                  })
-                    .done(function () {
-                      $item.remove();
-                      loadNotifications();
-                    })
-                    .fail(function (xhr) {
-                      $button.prop("disabled", false);
-                      fail(xhr);
-                    });
-                });
-                $list.append($item);
-              });
+              notificationCursors = notificationCursors.slice(0, pageIndex);
+              notificationCursors.push(cursor);
+              notificationPageIndex = pageIndex;
+              notificationNextCursor = body.nextCursor ?? null;
+              $status.empty().prop("hidden", true);
+              renderNotifications(body.notices);
             })
             .fail(function (xhr, status) {
-              if (status !== "abort") fail(xhr);
+              if (notificationListRequest === request && status !== "abort") {
+                $status.text(
+                  xhr.responseJSON?.message ||
+                    "공지 목록을 불러오지 못했습니다.",
+                );
+              }
+            })
+            .always(function () {
+              if (notificationListRequest !== request) return;
+              notificationListRequest = null;
+              $list.removeAttr("aria-busy");
+              syncNotificationPagination();
+              if (
+                restorePaginationFocus &&
+                document.activeElement === document.body &&
+                $("#notificationPagination").is(":visible")
+              ) {
+                $("#notificationPage").trigger("focus");
+              }
             });
         }
 
-        $("#createNotification").on("submit", function (e) {
-          e.preventDefault();
-          var form = this;
-          var data = new FormData(form);
-          var title = data.get("title").trim();
-          if (!title || !data.get("content").trim()) {
-            alert("제목과 본문을 입력해 주세요.");
+        $("#notificationPrevious").on("click", function () {
+          if (notificationListRequest || notificationPageIndex === 0) return;
+          var previousPage = notificationPageIndex - 1;
+          loadNotifications(previousPage, notificationCursors[previousPage]);
+        });
+
+        $("#notificationNext").on("click", function () {
+          if (notificationListRequest || notificationNextCursor === null)
             return;
-          }
-          data.set("title", title);
-
-          var $button = $(form).find('button[type="submit"]');
-          if ($button.prop("disabled")) return;
-          $button.prop("disabled", true);
-
-          $.ajax({
-            url: notificationUrl,
-            type: "POST",
-            headers: headers(),
-            data: data,
-            processData: false,
-            contentType: false,
-            dataType: "json",
-          })
-            .done(function (res) {
-              form.reset();
-              loadNotifications();
-              alert(res.message);
-            })
-            .fail(fail)
-            .always(function () {
-              $button.prop("disabled", false);
-            });
+          loadNotifications(notificationPageIndex + 1, notificationNextCursor);
         });
 
         function loadReports() {
@@ -1112,7 +1211,9 @@
               return;
             }
             var isAdmin = res.body.role === "admin";
-            availableTabs = isAdmin ? accountTabs.concat(adminTabs) : accountTabs;
+            availableTabs = isAdmin
+              ? accountTabs.concat(adminTabs)
+              : accountTabs;
             $("#accountEmail").text(res.body.email || "");
             $("#message").empty();
             $("#accountNav").removeClass("hidden");
