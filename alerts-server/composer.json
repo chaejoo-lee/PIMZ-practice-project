@@ -1,0 +1,8 @@
+{
+    "require": {
+        "php": "^8.2",
+        "react/http": "^1.11",
+        "react/socket": "^1.16",
+        "vlucas/phpdotenv": "^5.8"
+    }
+}

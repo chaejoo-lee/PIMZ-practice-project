@@ -9,6 +9,8 @@ js/
 vendor/ 
 composer.json
 composer.lock
+!/alerts-server/composer.json
+!/alerts-server/composer.lock
 
 # 업로드한 파일
 uploads/ 
