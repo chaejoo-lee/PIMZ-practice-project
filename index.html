@@ -429,18 +429,30 @@
             <div data-notice-items class="grid gap-3" aria-live="polite"></div>
             <p data-notice-status role="status"></p>
           </section>
-          <section id="communityNotices" aria-labelledby="communityNoticesTitle" hidden>
-            <h3 id="communityNoticesTitle" class="mb-2 font-bold">커뮤니티 공지</h3>
+          <section
+            id="communityNotices"
+            aria-labelledby="communityNoticesTitle"
+            hidden
+          >
+            <h3 id="communityNoticesTitle" class="mb-2 font-bold">
+              커뮤니티 공지
+            </h3>
             <div data-notice-items class="grid gap-3" aria-live="polite"></div>
             <p data-notice-status role="status"></p>
-            <div id="communityNoticesEnd" style="height: 1px" aria-hidden="true"></div>
+            <div
+              id="communityNoticesEnd"
+              style="height: 1px"
+              aria-hidden="true"
+            ></div>
           </section>
         </div>
       </div>
     </dialog>
 
     <template id="noticeItemTemplate">
-      <a class="block rounded-lg border border-[#252c2f] px-4 py-3 hover:bg-[#171c1e]">
+      <a
+        class="block rounded-lg border border-[#252c2f] px-4 py-3 hover:bg-[#171c1e]"
+      >
         <h4 data-notice-title class="font-bold"></h4>
         <p
           data-notice-content
@@ -988,10 +1000,16 @@
         var boardQuery = "";
         var noticeDialog = document.getElementById("noticeDialog");
         var siteNoticeCommunityId = 1;
-        var siteNotices = createNoticeList("#siteNotices", siteNoticeCommunityId);
+        var siteNotices = createNoticeList(
+          "#siteNotices",
+          siteNoticeCommunityId,
+        );
         var communityNotices = createNoticeList("#communityNotices", active);
-        var hasCommunityNotices = active > 0 && active !== siteNoticeCommunityId;
-        var communityNoticesEnd = document.getElementById("communityNoticesEnd");
+        var hasCommunityNotices =
+          active > 0 && active !== siteNoticeCommunityId;
+        var communityNoticesEnd = document.getElementById(
+          "communityNoticesEnd",
+        );
         var noticeObserver = new IntersectionObserver(
           function (entries) {
             if (
@@ -1041,7 +1059,9 @@
           if (list.nextCursor !== null) params.set("cursor", list.nextCursor);
 
           var headers = getAuthHeaders();
-          var password = sessionStorage.getItem("community.password." + list.communityId);
+          var password = sessionStorage.getItem(
+            "community.password." + list.communityId,
+          );
           if (password !== null) headers["Comunity-Password"] = password;
 
           list.request = $.ajax({
@@ -1065,7 +1085,9 @@
               });
 
               list.$status.text(
-                !list.loaded && body.notices.length === 0 ? "등록된 공지가 없습니다." : "",
+                !list.loaded && body.notices.length === 0
+                  ? "등록된 공지가 없습니다."
+                  : "",
               );
               list.loaded = true;
               list.nextCursor = isCommunity ? (body.nextCursor ?? null) : null;
@@ -1096,7 +1118,6 @@
             else observeCommunityNotices();
           }
         });
-
 
         function getHistoryStorageKey() {
           if (
