@@ -1,0 +1,130 @@
+<template id="personalAlertButtonTemplate">
+  <button
+    type="button"
+    data-dynamic-auth="alerts"
+    aria-label="내 알림"
+    aria-haspopup="dialog"
+    class="relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-[#242a2c]"
+  >
+    <img src="./css/icon/bell.svg" alt="" class="size-5 brightness-0 invert" />
+    <span
+      data-alert-badge
+      aria-hidden="true"
+      hidden
+      class="absolute top-1.75 right-1.75 size-2 rounded-full bg-rose-500"
+    ></span>
+  </button>
+</template>
+
+<template id="personalAlertDialogTemplate">
+  <dialog
+    id="personalAlertDialog"
+    aria-labelledby="personalAlertTitle"
+    class="fixed top-(--alert-top) right-auto bottom-auto left-(--alert-left) m-0 h-[min(34rem,var(--alert-max-height))] max-h-none w-[min(29rem,var(--alert-max-width))] max-w-none flex-col overflow-hidden rounded-2xl border border-[#333b40] bg-[#171c1f] text-[#f3f5f6] shadow-[0_24px_64px_rgb(0_0_0/44%)] open:flex backdrop:bg-black/64"
+  >
+    <header
+      class="flex flex-none flex-wrap items-center justify-between gap-2 border-b border-[#2b3337] px-[1.125rem] py-3"
+    >
+      <h2 id="personalAlertTitle" class="text-[1.0625rem] font-extrabold">
+        내 알림
+      </h2>
+      <form method="dialog">
+        <button
+          type="submit"
+          class="min-h-9 cursor-pointer rounded-lg px-[0.65rem] py-1.5 text-[0.8125rem] font-semibold text-[#bac4ca] hover:bg-[#2a3338] hover:text-white"
+          autofocus
+        >
+          닫기
+        </button>
+      </form>
+    </header>
+    <div
+      class="flex flex-none flex-wrap items-center justify-between gap-2 border-b border-[#2b3337] px-[1.125rem] py-3"
+    >
+      <div class="flex flex-wrap gap-1" role="group" aria-label="알림 필터">
+        <button
+          type="button"
+          data-alert-filter="all"
+          aria-pressed="true"
+          class="min-h-9 cursor-pointer rounded-lg px-[0.65rem] py-1.5 text-[0.8125rem] font-semibold text-[#bac4ca] hover:bg-[#2a3338] hover:text-white aria-pressed:bg-[#2a3338] aria-pressed:text-white"
+        >
+          전체
+        </button>
+        <button
+          type="button"
+          data-alert-filter="unread"
+          aria-pressed="false"
+          class="min-h-9 cursor-pointer rounded-lg px-[0.65rem] py-1.5 text-[0.8125rem] font-semibold text-[#bac4ca] hover:bg-[#2a3338] hover:text-white aria-pressed:bg-[#2a3338] aria-pressed:text-white"
+        >
+          읽지 않음
+        </button>
+      </div>
+      <button
+        type="button"
+        class="min-h-9 cursor-pointer rounded-lg px-[0.65rem] py-1.5 text-[0.8125rem] font-semibold text-[#9ecbff] hover:bg-[#243342] disabled:cursor-default disabled:opacity-50"
+        data-alert-mark-all
+      >
+        모두 읽음
+      </button>
+    </div>
+    <p
+      data-alert-error
+      role="status"
+      class="px-4 py-3 text-sm text-rose-300 empty:hidden"
+    ></p>
+    <div
+      data-alert-scroll
+      class="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
+      tabindex="0"
+      role="region"
+      aria-label="알림 목록"
+    >
+      <ul data-alert-list class="list-none divide-y divide-[#2b3337]"></ul>
+      <p
+        data-alert-status
+        role="status"
+        class="px-4 py-3 text-sm text-slate-300 empty:hidden"
+      ></p>
+      <button
+        type="button"
+        data-alert-retry
+        class="min-h-9 cursor-pointer rounded-lg px-[0.65rem] py-1.5 text-[0.8125rem] font-semibold mx-[1.125rem] my-1 text-[#9ecbff] hover:bg-[#2a3338] hover:text-white"
+        hidden
+      >
+        다시 시도
+      </button>
+      <div data-alert-end class="h-px" aria-hidden="true"></div>
+    </div>
+  </dialog>
+</template>
+
+<template id="personalAlertItemTemplate">
+  <li class="group/alert data-[unread=true]:bg-[#20272b]">
+    <div
+      data-alert-content
+      class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 px-[1.125rem] py-3.5 text-left wrap-anywhere"
+    >
+      <span
+        data-alert-actor
+        class="text-[0.9rem] font-[750] text-[#edf0f2] group-data-[unread=true]/alert:text-white"
+      ></span>
+      <time class="text-xs whitespace-nowrap text-[#a8b4ba]"></time>
+      <span
+        data-alert-message
+        class="text-sm leading-[1.4] text-[#d3dadf]"
+      ></span>
+      <span
+        data-alert-indicator
+        class="size-2 place-self-end self-center rounded-full bg-rose-500"
+        aria-label="읽지 않은 알림"
+        role="img"
+        hidden
+      ></span>
+      <span
+        data-alert-preview
+        class="col-span-full text-[0.8125rem] leading-[1.45] text-[#aebac1]"
+        hidden
+      ></span>
+    </div>
+  </li>
+</template>

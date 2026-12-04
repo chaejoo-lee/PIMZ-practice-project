@@ -34,8 +34,11 @@ class AlertRepository
 
     public function latestUnreadId(int $recipientId): ?int
     {
-        $latest = $this->findLatest($recipientId);
-        return $latest !== null && !(bool) $latest['is_read'] ? (int) $latest['id'] : null;
+        $latest = MySQL::query(
+            'SELECT id FROM alert WHERE recipient_id = ? AND COALESCE(is_read, 0) = 0 ORDER BY id DESC LIMIT 1',
+            [$recipientId],
+        )[0] ?? null;
+        return $latest === null ? null : (int) $latest['id'];
     }
 
     public function findPage(int $recipientId, int $limit, ?int $cursor): array

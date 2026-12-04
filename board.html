@@ -444,7 +444,10 @@
       </div>
     </template>
 
-    <script>
+    <script type="module">
+      import { createPersonalAlerts } from "./view/personal-alerts/index.js";
+
+      const $ = window.jQuery;
       var API_BASE_URL =
         window.LOCAL_API_URL || "https://dev01.ezapps.co.kr/index.php";
       var HISTORY_STORAGE_KEY = "community.visitHistory.";
@@ -805,12 +808,29 @@
           updateSliderUI();
         }
 
+        const personalAlerts = createPersonalAlerts({
+          apiBaseUrl: API_BASE_URL,
+          getAuthHeaders,
+          mountButton($button) {
+            const $header = $("header > div");
+            const $account = $header.find('[data-dynamic-auth="account"]');
+            if ($account.length) $account.before($button);
+            else $header.append($button);
+          },
+        });
+
         function renderAuthUI() {
           try {
-            window.stopPersonalAlertStream?.();
             var $headerInner = $("header > div");
-            $headerInner.find("[data-dynamic-auth]").remove();
-            $("#writeNoticeLink").toggleClass("hidden", currentUser?.role !== "admin");
+            $headerInner
+              .find(
+                '[data-dynamic-auth="account"], [data-dynamic-auth="logout"]',
+              )
+              .remove();
+            $("#writeNoticeLink").toggleClass(
+              "hidden",
+              currentUser?.role !== "admin",
+            );
 
             var $userStatus = $("#userStatusText");
             var $userActions = $("#userActions").empty();
@@ -825,19 +845,21 @@
               if (headerLoggedInTpl && headerLoggedInTpl.content) {
                 var $headerFrag = $(headerLoggedInTpl.content.cloneNode(true));
                 var email = currentUser.email || "계정";
-                $headerFrag.find('[data-dynamic-auth="account"]').attr("title", email);
+                $headerFrag
+                  .find('[data-dynamic-auth="account"]')
+                  .attr("title", email);
                 $headerFrag.find("[data-account-email]").text(email);
                 if (currentUser.role === "admin") {
-                  $headerFrag.find("[data-admin-crown]").removeClass("hidden").addClass("block");
+                  $headerFrag
+                    .find("[data-admin-crown]")
+                    .removeClass("hidden")
+                    .addClass("block");
                 }
 
                 $headerFrag
                   .find('[data-dynamic-auth="logout"]')
                   .on("click", handleLogout);
 
-                if (window.createPersonalAlertButton) {
-                  $headerInner.append(createPersonalAlertButton(API_BASE_URL, getAuthHeaders));
-                }
                 $headerInner.append($headerFrag);
               }
 
@@ -873,6 +895,7 @@
               logException("renderAuthUI", err, { currentUser: currentUser });
             }
           }
+          personalAlerts.render(Boolean(currentUser));
           updateBoardActionsVisibility(currentBoard);
           if (currentComments.length) {
             renderComments(
@@ -1455,11 +1478,13 @@
           );
 
           var categoryName = board.type || board.community_type || "일반";
-          var matchedCommunity = communities.find(function (c) {
-            return c.title === categoryName;
-          }) || communities.find(function (c) {
-            return Number(c.id) === activeCommunityId;
-          });
+          var matchedCommunity =
+            communities.find(function (c) {
+              return c.title === categoryName;
+            }) ||
+            communities.find(function (c) {
+              return Number(c.id) === activeCommunityId;
+            });
 
           if (matchedCommunity) {
             activeCommunityId = Number(matchedCommunity.id);
@@ -1471,8 +1496,12 @@
           }
 
           var writeParams = new URLSearchParams();
-          if (activeCommunityId > 0) writeParams.set("communityId", activeCommunityId);
-          $("#writeLink").attr("href", writeParams.size ? "write.html?" + writeParams : "write.html");
+          if (activeCommunityId > 0)
+            writeParams.set("communityId", activeCommunityId);
+          $("#writeLink").attr(
+            "href",
+            writeParams.size ? "write.html?" + writeParams : "write.html",
+          );
           writeParams.set("notice", "1");
           $("#writeNoticeLink").attr("href", "write.html?" + writeParams);
 
@@ -1819,18 +1848,7 @@
         renderCommunitiesSidebar();
         renderMainCommentForm();
         renderUserHistory();
-        // The shared alert templates and behavior are defined in index.html.
-        $.ajax({ url: "./index.html", dataType: "html" }).then(function (markup) {
-          var source = new DOMParser().parseFromString(markup, "text/html");
-          var templates = source.getElementById("sharedAlertTemplates");
-          var script = source.getElementById("indexPageScript");
-          var alertCode = script?.textContent.match(/\/\* shared-alerts:start \*\/([\s\S]*?)\/\* shared-alerts:end \*\//);
-          if (!templates || !alertCode) throw new Error("Shared alert resources were not found.");
-          $(templates).appendTo("body");
-          $.globalEval(alertCode[1]);
-        }).fail(function (error) {
-          console.error("알림 스크립트를 불러오지 못했습니다.", error);
-        }).always(loadIdentity);
+        loadIdentity();
       });
     </script>
   </body>
