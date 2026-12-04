@@ -188,3 +188,23 @@ write.html                            # 게시글 작성 및 수정
 ## ERD
 
 ![ERD](img/ERD.png)
+
+
+## 실시간 개인 알림
+
+메인 API는 `Event::subscription()`으로 SSE 접속 정보를 요청하고, 알림을 DB에 저장한 후 `Event::sendEvent()`로 발행합니다. 두 메서드는 알림 서버와 내부 HTTP로 통신합니다. 별도 ReactPHP 프로세스가 구독 토큰을 발급·검증하고 수신자별 SSE 연결을 메모리에 관리합니다. 알림 프로세스는 `alerts-server/` 디렉터리의 코드와 의존성으로 실행합니다.
+
+1. 저장소 루트에서 `composer install --working-dir=alerts-server`를 실행합니다.
+2. 로컬에서는 저장소 루트의 `.env`에 `ALERT_EVENT_SECRET`을 설정합니다. 32바이트 이상의 무작위 비밀값을 사용합니다. 두 서버에 같은 환경 변수를 주입해 실행할 수도 있습니다. 알림 프로세스는 자체 디렉터리에 `.env`가 있으면 그 파일을 먼저 사용합니다.
+3. 저장소 루트의 서로 다른 터미널에서 알림 서버는 `php alerts-server/server.php`, 메인 API는 `php -S 127.0.0.1:3000 index.php`로 실행합니다. 로컬 알림 포트는 `8091`입니다. 화면을 별도 정적 서버로 제공할 때는 `.env`가 있는 디렉터리를 공개하지 않습니다.
+
+| 환경 변수 | 기본값 | 설정 대상 |
+| --- | --- | --- |
+| `ALERT_EVENT_SECRET` | 필수 | 메인 API, 알림 프로세스 |
+| `ALERT_PUBLISH_URL` | `http://127.0.0.1:8091` | 메인 API가 구독 토큰을 요청하고 알림을 발행할 내부 주소 |
+| `ALERT_STREAM_URL` | `http://127.0.0.1:8091/event` | 메인 API가 브라우저에 반환할 공개 SSE 주소 |
+| `ALERT_LISTEN` | `127.0.0.1:8091` | 알림 프로세스의 바인딩 주소 |
+
+운영에서는 `ALERT_STREAM_URL`에 브라우저가 접근 가능한 HTTPS 주소를 지정합니다. 리버스 프록시에서 공개 SSE 경로만 알림 프로세스의 `/event`로 연결하고 응답 버퍼링을 끕니다. `/internal/subscriptions`와 `/internal/events`는 내부 주소로 호출합니다. 메인 PHP에는 cURL 확장이 필요합니다.
+
+스트림 연결이나 재연결 직후 브라우저는 읽지 않은 알림 상태를 한 번 조회합니다. 실시간 전송에 실패한 알림도 DB에 남아 알림 목록에서 볼 수 있습니다.
